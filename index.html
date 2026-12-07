@@ -50,7 +50,7 @@ label{font-size:13px;color:#555}
 <script>
 const SUPABASE_URL = "https://nllnztdynpnfgsmwlyxm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_CyylgFyuza6abOcPO3qy1g_xu9JpF8s"; // مفتاح عام آمن
-const SCHEMA = [["activities", "الأنشطة", "النشاط الأساسي", [["name", "اسم النشاط", "t"], ["icon", "الأيقونة", "t"], ["order", "الترتيب", "n"], ["published", "منشور", "b"], ["definition", "التعريف", "t"], ["collectedAt", "تاريخ جمع البيانات", "t"]]], ["items", "التجهيزات", "التجهيزات والمعدات الافتراضية", [["act", "النشاط", "t"], ["name", "البند", "t"], ["category", "التصنيف", "s:معدات|تجهيزات|ديكورات"], ["quantity", "الكمية", "n"], ["estimatedPrice", "السعر التقديري للوحدة", "n"], ["usefulLifeYears", "العمر الافتراضي (سنوات)", "n"]]], ["revenues", "المبيعات", "المنتجات والخدمات المبيعة", [["act", "النشاط", "t"], ["name", "المنتج أو الخدمة", "t"], ["monthlyUnits", "الكمية الشهرية", "n"], ["unitPrice", "سعر البيع", "n"], ["unitCost", "تكلفة الوحدة", "n"]]], ["staff", "الوظائف", "الوظائف والرواتب", [["act", "النشاط", "t"], ["title", "المسمى الوظيفي", "t"], ["count", "العدد", "n"], ["monthlySalary", "الراتب الشهري", "n"]]], ["monthlyCosts", "مصاريف التشغيل", "المصاريف التشغيلية الشهرية", [["act", "النشاط", "t"], ["name", "البند", "t"], ["amount", "المبلغ الشهري", "n"]]], ["preOperating", "ما قبل التشغيل", "مصاريف ما قبل التشغيل", [["act", "النشاط", "t"], ["name", "البند", "t"], ["amount", "المبلغ", "n"]]], ["assumptions", "الافتراضات", "افتراضات الدراسة المالية", [["act", "النشاط", "t"], ["growthRate", "نمو المبيعات %", "n"], ["salaryGrowth", "نمو الرواتب %", "n"], ["operatingGrowth", "نمو المصاريف التشغيلية %", "n"], ["allowancesPercent", "بدلات وحوافز %", "n"], ["contingencyPercent", "احتياطي طوارئ %", "n"], ["workingCapitalMonths", "أشهر رأس المال التشغيلي", "n"], ["zakatRate", "الزكاة %", "n"], ["loanPercent", "نسبة التمويل البنكي %", "n"], ["loanInterestRate", "فائدة القرض %", "n"], ["loanYears", "مدة القرض (سنوات)", "n"], ["discountRate", "معدل الخصم %", "n"]]], ["phases", "المراحل", "مراحل المشروع ومهامها", [["act", "النشاط", "t"], ["phase", "المرحلة", "t"], ["icon", "أيقونة المرحلة", "t"], ["task", "المهمة", "t"]]], ["licenses", "التراخيص والمستندات", "التراخيص والمستندات والاشتراطات", [["act", "النشاط", "t"], ["kind", "النوع", "s:اشتراطات البلدية|اشتراطات فنية|خطوات الترخيص"], ["text", "البند", "t"]]], ["market", "السوق", "معلومات السوق", [["act", "النشاط", "t"], ["title", "العنوان", "t"], ["text", "النص", "t"], ["source", "المصدر", "t"]]], ["sources", "المصادر", "روابط المصادر", [["act", "النشاط", "t"], ["title", "العنوان", "t"], ["url", "الرابط", "t"]]]];
+const SCHEMA = [["activities", "الأنشطة", "النشاط الأساسي", [["name", "اسم النشاط", "t"], ["icon", "الأيقونة", "t"], ["order", "الترتيب", "n"], ["published", "منشور", "b"], ["definition", "التعريف", "t"], ["collectedAt", "تاريخ جمع البيانات", "t"], ["demand", "مستوى الطلب (1-5)", "l"], ["competition", "شدة المنافسة (1-5)", "l"], ["seasonality", "الموسمية (1-5)", "l"], ["licensing", "صعوبة التراخيص (1-5)", "l"], ["demandNote", "ملاحظة الطلب", "t"], ["competitionNote", "ملاحظة المنافسة", "t"], ["marketShare", "حصة النشاط من السوق", "t"], ["marketShareSource", "مصدر حصة السوق", "t"]]], ["items", "التجهيزات", "التجهيزات والمعدات الافتراضية", [["act", "النشاط", "t"], ["name", "البند", "t"], ["category", "التصنيف", "s:معدات|تجهيزات|ديكورات"], ["quantity", "الكمية", "n"], ["estimatedPrice", "السعر التقديري للوحدة", "n"], ["usefulLifeYears", "العمر الافتراضي (سنوات)", "n"]]], ["revenues", "المبيعات", "المنتجات والخدمات المبيعة", [["act", "النشاط", "t"], ["name", "المنتج أو الخدمة", "t"], ["monthlyUnits", "الكمية الشهرية", "n"], ["unitPrice", "سعر البيع", "n"], ["unitCost", "تكلفة الوحدة", "n"]]], ["staff", "الوظائف", "الوظائف والرواتب", [["act", "النشاط", "t"], ["title", "المسمى الوظيفي", "t"], ["count", "العدد", "n"], ["monthlySalary", "الراتب الشهري", "n"]]], ["monthlyCosts", "مصاريف التشغيل", "المصاريف التشغيلية الشهرية", [["act", "النشاط", "t"], ["name", "البند", "t"], ["amount", "المبلغ الشهري", "n"]]], ["preOperating", "ما قبل التشغيل", "مصاريف ما قبل التشغيل", [["act", "النشاط", "t"], ["name", "البند", "t"], ["amount", "المبلغ", "n"]]], ["assumptions", "الافتراضات", "افتراضات الدراسة المالية", [["act", "النشاط", "t"], ["growthRate", "نمو المبيعات %", "n"], ["salaryGrowth", "نمو الرواتب %", "n"], ["operatingGrowth", "نمو المصاريف التشغيلية %", "n"], ["allowancesPercent", "بدلات وحوافز %", "n"], ["contingencyPercent", "احتياطي طوارئ %", "n"], ["workingCapitalMonths", "أشهر رأس المال التشغيلي", "n"], ["zakatRate", "الزكاة %", "n"], ["loanPercent", "نسبة التمويل البنكي %", "n"], ["loanInterestRate", "فائدة القرض %", "n"], ["loanYears", "مدة القرض (سنوات)", "n"], ["discountRate", "معدل الخصم %", "n"]]], ["phases", "المراحل", "مراحل المشروع ومهامها", [["act", "النشاط", "t"], ["phase", "المرحلة", "t"], ["icon", "أيقونة المرحلة", "t"], ["task", "المهمة", "t"]]], ["licenses", "التراخيص والمستندات", "التراخيص والمستندات والاشتراطات", [["act", "النشاط", "t"], ["kind", "النوع", "s:اشتراطات البلدية|اشتراطات فنية|خطوات الترخيص"], ["text", "البند", "t"]]], ["market", "السوق", "معلومات السوق", [["act", "النشاط", "t"], ["title", "العنوان", "t"], ["text", "النص", "t"], ["source", "المصدر", "t"]]], ["sources", "المصادر", "روابط المصادر", [["act", "النشاط", "t"], ["title", "العنوان", "t"], ["url", "الرابط", "t"]]]];
 const KINDS = ["اشتراطات البلدية", "اشتراطات فنية", "خطوات الترخيص"], CATS = ["معدات", "تجهيزات", "ديكورات"], EX = "مثال - نشاط تجريبي";
 const KIND_KEY = {[KINDS[0]]:"municipal",[KINDS[1]]:"technical",[KINDS[2]]:"steps"};
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -71,7 +71,7 @@ const A_KEYS = sec("assumptions")[3].map(c => c[0]).filter(k => k !== "act");
 function fromRecord(r){
   const t = r.template || {}, p = t.plan || {}, i = t.info || {};
   return { id:r.id, name:r.name, icon:r.icon||"folder", order:r.sort_order||0, published:!!r.published,
-    definition:i.definition||"", collectedAt:i.collectedAt||"",
+    definition:i.definition||"", collectedAt:i.collectedAt||"", indicators:Object.assign({}, i.indicators||{}),
     items:(t.items||[]).map(x=>({name:x.name,category:x.category,quantity:x.quantity,estimatedPrice:x.estimatedPrice,usefulLifeYears:x.usefulLifeYears})),
     revenues:(p.revenues||[]).map(x=>({name:x.name,monthlyUnits:x.monthlyUnits,unitPrice:x.unitPrice,unitCost:x.unitCost})),
     staff:(p.staff||[]).map(x=>({title:x.title,count:x.count,monthlySalary:x.monthlySalary})),
@@ -97,12 +97,16 @@ function toTemplate(f, base){
   if (f.assumptions) for (const k of A_KEYS) if (f.assumptions[k] !== undefined && f.assumptions[k] !== "") P.assumptions[k] = num(f.assumptions[k]);
   if (f.phases) t.phases = f.phases.map(ph=>({id:uid(),title:str(ph.phase),icon:str(ph.icon)||"checkmark.seal.fill",
       tasks:ph.tasks.filter(x=>str(x)).map(x=>({id:uid(),title:str(x),isDone:false,note:""}))}));
-  const infoTouched = ["definition","collectedAt","licenses","market","sources"].some(k => f[k] !== undefined);
+  const infoTouched = ["definition","collectedAt","indicators","licenses","market","sources"].some(k => f[k] !== undefined);
   if (infoTouched){
     const i = t.info || {}; for (const k of ["market","municipal","technical","steps","sources"]) i[k] ??= [];
     i.definition ??= ""; i.collectedAt ??= "";
     if (f.definition !== undefined) i.definition = str(f.definition);
     if (f.collectedAt !== undefined) i.collectedAt = str(f.collectedAt);
+    if (f.indicators){ const o = Object.assign({}, i.indicators||{}); const lv = v => { const n = Math.round(num(v)); return n>=1 && n<=5 ? n : null; };
+      for (const k of ["demand","competition","seasonality","licensing"]) if (f.indicators[k] !== undefined) { const n = lv(f.indicators[k]); if (n) o[k] = n; else delete o[k]; }
+      for (const k of ["demandNote","competitionNote","marketShare","marketShareSource"]) if (f.indicators[k] !== undefined) { const t = str(f.indicators[k]); if (t) o[k] = t; else delete o[k]; }
+      i.indicators = o; }
     if (f.licenses) for (const k of ["municipal","technical","steps"]) if (f.licenses[k]) i[k] = f.licenses[k].map(str).filter(Boolean);
     if (f.market) i.market = f.market.map(r=>({title:str(r.title),text:str(r.text),source:str(r.source)}));
     if (f.sources) i.sources = f.sources.map(r=>({title:str(r.title),url:str(r.url)}));
@@ -134,6 +138,10 @@ function parseWorkbook(wb, existing){
     a.published = str(r.published) === "" ? (byName[n]?.published ?? false) : ["نعم","yes","true","1"].includes(str(r.published).toLowerCase());
     a.flat = a.flat || {}; if (str(r.definition) !== "") a.flat.definition = str(r.definition);
     if (str(r.collectedAt) !== "") a.flat.collectedAt = str(r.collectedAt);
+    const ind = {}; for (const k of ["demand","competition","seasonality","licensing"]) if (str(r[k]) !== "") { const n = num(r[k]);
+      if (isNaN(n) || n<1 || n>5) warn.push(`الأنشطة صف ${r._row}: «${k}» يجب أن يكون من 1 إلى 5`); else ind[k] = Math.round(n); }
+    for (const k of ["demandNote","competitionNote","marketShare","marketShareSource"]) if (str(r[k]) !== "") ind[k] = str(r[k]);
+    if (Object.keys(ind).length){ a.flat.indicators = ind; a.sections.indicators = true; }
   }
   const ensure = (n, rowNo, sheet) => { if (skip(n)) return null;
     if (!acts[n] && !byName[n]) { warn.push(`${sheet} صف ${rowNo}: النشاط «${n}» غير موجود في ورقة «الأنشطة» ولا في النظام، تم تجاهله`); return null; }
@@ -180,7 +188,7 @@ function exportWorkbook(acts){
   for (const [key,name,title,cols] of SCHEMA){
     const rows = [cols.map(c=>c[1])];
     for (const r of acts){ const f = fromRecord(r);
-      if (key==="activities") rows.push([f.name,f.icon,f.order,f.published?"نعم":"لا",f.definition,f.collectedAt]);
+      if (key==="activities"){ const x = f.indicators; rows.push([f.name,f.icon,f.order,f.published?"نعم":"لا",f.definition,f.collectedAt,x.demand??"",x.competition??"",x.seasonality??"",x.licensing??"",x.demandNote??"",x.competitionNote??"",x.marketShare??"",x.marketShareSource??""]); }
       else if (key==="assumptions"){ if (Object.keys(f.assumptions).length) rows.push([f.name,...A_KEYS.map(k=>f.assumptions[k] ?? "")]); }
       else if (key==="phases") f.phases.forEach(p=> (p.tasks.length?p.tasks:[""]).forEach(t=>rows.push([f.name,p.phase,p.icon,t])));
       else if (key==="licenses") for (const [kn,k] of Object.entries(KIND_KEY)) f.licenses[k].forEach(t=>rows.push([f.name,kn,t]));
@@ -211,14 +219,14 @@ async function boot(){
 }
 function shell(){
   app.innerHTML = `<header><b>ركزة | الإدارة</b><nav>
-   <button data-t="home">الرئيسية</button><button data-t="acts">الأنشطة</button><button data-t="io">استيراد وتصدير</button></nav>
+   <button data-t="home">الرئيسية</button><button data-t="acts">الأنشطة</button><button data-t="sup">الموردون</button><button data-t="io">استيراد وتصدير</button></nav>
    <button class="sec" id="out">خروج</button></header><main id="main"></main>`;
   document.querySelectorAll("nav button").forEach(b => b.onclick = () => tab(b.dataset.t));
   $("out").onclick = async () => { await db.auth.signOut(); showLogin(); };
 }
 function tab(t){
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-  ({home:viewHome, acts:viewActs, io:viewIO})[t]();
+  ({home:viewHome, acts:viewActs, sup:viewSup, io:viewIO})[t]();
 }
 
 /* ---------- الرئيسية ---------- */
@@ -243,6 +251,84 @@ async function viewHome(){
   $("q").oninput = draw; draw();
 }
 
+
+/* ---------- الموردون والبلاغات ---------- */
+const SUP_COLS = ["النشاط","المدينة","النوع","الفئة","الاسم","التخصص","الجوال","الموقع الإلكتروني","البريد","العنوان","خط العرض","خط الطول","رابط المصدر","تاريخ التحقق","ظاهر","ملاحظات"];
+let SUPS = [];
+async function viewSup(){
+  $("main").innerHTML = `<div class="card"><div class="row"><h3 style="margin:0">بلاغات الموردين</h3></div><div class="wrap" id="rep">جارٍ التحميل…</div></div>
+  <div class="card"><div class="row"><h3 style="margin:0">الموردون المقترحون</h3>
+   <span><button class="sec" id="sx">تصدير Excel</button> <button class="sec" id="st">نموذج فارغ</button></span></div>
+   <div class="msg">حمّل النموذج وعبّئه ثم ارفعه. التطابق بالنشاط + المدينة + الاسم: الموجود يُحدَّث وغيره يُضاف. اكتب «رابط المصدر» و«تاريخ التحقق» لكل مورد، ولا تُدخل إلا بيانات تحققت منها.</div>
+   <input type="file" id="sf" accept=".xlsx"><div id="sres"></div>
+   <input id="sq" placeholder="بحث بالاسم أو المدينة"><div class="wrap" id="slist">جارٍ التحميل…</div></div>`;
+  try { await loadActs(); await loadSups(); } catch(e){ $("slist").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  drawSups(); $("sq").oninput = drawSups;
+  $("sx").onclick = () => exportSups(true); $("st").onclick = () => exportSups(false);
+  $("sf").onchange = e => importSups(e.target.files[0]);
+  loadReports();
+}
+async function loadSups(){ const {data,error} = await db.from("supplier_catalog").select("*").order("city"); if (error) throw error; SUPS = data; }
+const actName = id => (ACTS.find(a => a.id === id)||{}).name || "؟";
+function drawSups(){
+  const t = ($("sq").value||"").trim().toLowerCase();
+  const list = SUPS.filter(s => !t || (s.name||"").toLowerCase().includes(t) || (s.city||"").includes(t) || actName(s.activity_id).includes(t));
+  $("slist").innerHTML = `<table><tr><th>النشاط</th><th>المدينة</th><th>النوع</th><th>الاسم</th><th>الجوال</th><th>التحقق</th><th>الحالة</th><th></th></tr>` +
+  list.map(s => `<tr><td>${esc(actName(s.activity_id))}</td><td>${esc(s.city)}</td><td>${esc(s.kind||"مورد")}</td><td>${esc(s.name)}</td><td>${esc(s.phone)}</td>
+   <td>${s.verified_at ? esc(s.verified_at) : "—"}</td><td>${s.active===false?'<span class="tag ex">مخفي</span>':'<span class="tag ok">ظاهر</span>'}</td>
+   <td><button class="sec" data-tg="${s.id}">${s.active===false?"إظهار":"إخفاء"}</button></td></tr>`).join("") + `</table>`;
+  document.querySelectorAll("[data-tg]").forEach(b => b.onclick = async () => {
+    const s = SUPS.find(x => x.id === b.dataset.tg); const r = await db.from("supplier_catalog").update({active: s.active === false}).eq("id", s.id);
+    if (r.error) return alert(r.error.message); await loadSups(); drawSups(); });
+}
+async function loadReports(){
+  const {data,error} = await db.from("supplier_reports").select("*").order("created_at",{ascending:false}).limit(100);
+  if (error){ $("rep").innerHTML = `<div class="err">${esc(error.message)}</div>`; return; }
+  if (!data.length){ $("rep").innerHTML = `<div class="msg">لا توجد بلاغات.</div>`; return; }
+  $("rep").innerHTML = `<table><tr><th>التاريخ</th><th>المورد</th><th>السبب</th><th>التفاصيل</th><th>الحالة</th><th></th></tr>` +
+  data.map(r => `<tr><td>${fmt(r.created_at)}</td><td>${esc(r.supplier_name)}</td><td>${esc(r.reason)}</td><td>${esc(r.details)}</td>
+   <td>${esc(r.status)}</td><td>${r.supplier_id?`<button class="sec" data-hide="${r.supplier_id}" data-r="${r.id}">إخفاء المورد</button> `:""}<button class="sec" data-done="${r.id}">تمت المعالجة</button></td></tr>`).join("") + `</table>`;
+  document.querySelectorAll("[data-done]").forEach(b => b.onclick = async () => {
+    const r = await db.from("supplier_reports").update({status:"تمت المعالجة"}).eq("id", b.dataset.done); if (r.error) return alert(r.error.message); loadReports(); });
+  document.querySelectorAll("[data-hide]").forEach(b => b.onclick = async () => {
+    const r = await db.from("supplier_catalog").update({active:false}).eq("id", b.dataset.hide); if (r.error) return alert(r.error.message);
+    await db.from("supplier_reports").update({status:"تمت المعالجة"}).eq("id", b.dataset.r); await loadSups(); drawSups(); loadReports(); });
+}
+function exportSups(withData){
+  const rows = [SUP_COLS];
+  if (withData) SUPS.forEach(s => rows.push([actName(s.activity_id), s.city, s.kind||"مورد", s.category, s.name, s.specialty, s.phone, s.website||"", s.email||"", s.address||"", s.latitude??"", s.longitude??"", s.source_url||"", s.verified_at||"", s.active===false?"لا":"نعم", s.notes||""]));
+  else rows.push(["مقهى","الرياض","مورد","معدات","مثال - احذف هذا الصف","ماكينات قهوة","0500000000","example.com","info@example.com","الرياض، حي ...","","","https://رابط-المصدر","2026-12-01","نعم",""]);
+  const ws = XLSX.utils.aoa_to_sheet(rows); ws["!cols"] = SUP_COLS.map(()=>({wch:24}));
+  const dv = []; // قوائم الاختيار تُشرح في الورقة الثانية
+  const wb = XLSX.utils.book_new(); wb.Workbook = {Views:[{RTL:true}]};
+  XLSX.utils.book_append_sheet(wb, ws, "الموردون");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["تعليمات"],["النوع: مورد أو مقاول تجهيز"],["الفئة: معدات أو تجهيزات أو ديكورات"],["ظاهر: نعم أو لا"],["تاريخ التحقق بصيغة 2026-12-07"],["اسم النشاط يطابق اسمه في لوحة الأنشطة تماماً"],["لا تُدخل بياناً لم تتحقق منه، واترك الخلية فارغة إن لم يتوفر"]]), "تعليمات");
+  XLSX.writeFile(wb, withData ? "rakza_suppliers_export.xlsx" : "rakza_suppliers_template.xlsx");
+}
+async function importSups(file){
+  if (!file) return; const out = $("sres"); out.innerHTML = "جارٍ القراءة…";
+  const wb = XLSX.read(await file.arrayBuffer()); const ws = wb.Sheets["الموردون"] || wb.Sheets[wb.SheetNames[0]];
+  const rows = XLSX.utils.sheet_to_json(ws, {defval:""}); const warn = []; let ok = 0, upd = 0;
+  const str = v => String(v ?? "").trim();
+  for (const [i,r] of rows.entries()){
+    const n = i + 2; const name = str(r["الاسم"]); if (!name || name.startsWith("مثال")) continue;
+    const act = ACTS.find(a => a.name === str(r["النشاط"])); if (!act){ warn.push(`صف ${n}: نشاط غير معروف «${str(r["النشاط"])}»`); continue; }
+    const city = str(r["المدينة"]); if (!city){ warn.push(`صف ${n}: المدينة فارغة`); continue; }
+    const kind = str(r["النوع"]) || "مورد"; if (!["مورد","مقاول تجهيز"].includes(kind)){ warn.push(`صف ${n}: النوع «${kind}» غير صحيح`); continue; }
+    const cat = str(r["الفئة"]) || "معدات"; if (!["معدات","تجهيزات","ديكورات"].includes(cat)){ warn.push(`صف ${n}: الفئة «${cat}» غير صحيحة`); continue; }
+    if (!str(r["رابط المصدر"])) warn.push(`صف ${n} (${name}): بلا رابط مصدر`);
+    const num = v => { const x = parseFloat(str(v)); return isNaN(x) ? null : x; };
+    const row = { activity_id: act.id, city, name, kind, category: cat, specialty: str(r["التخصص"]), phone: str(r["الجوال"]),
+      website: str(r["الموقع الإلكتروني"]), email: str(r["البريد"]), address: str(r["العنوان"]), latitude: num(r["خط العرض"]), longitude: num(r["خط الطول"]),
+      source_url: str(r["رابط المصدر"]), verified_at: str(r["تاريخ التحقق"]) || null, active: str(r["ظاهر"]) !== "لا", notes: str(r["ملاحظات"]) };
+    const ex = SUPS.find(s => s.activity_id === act.id && s.city === city && s.name === name);
+    const res = ex ? await db.from("supplier_catalog").update(row).eq("id", ex.id) : await db.from("supplier_catalog").insert({id: crypto.randomUUID(), ...row});
+    if (res.error) warn.push(`صف ${n}: ${res.error.message}`); else ex ? upd++ : ok++;
+  }
+  out.innerHTML = `<div class="msg">أُضيف ${ok} وحُدّث ${upd}.</div>` + warn.map(w => `<div class="err">${esc(w)}</div>`).join("");
+  await loadSups(); drawSups();
+}
+
 /* ---------- الأنشطة ---------- */
 let ACTS = [];
 async function loadActs(){ const {data,error} = await db.from("activities").select("*").order("sort_order"); if (error) throw error; ACTS = data; }
@@ -263,7 +349,7 @@ async function viewActs(){
     if (error) alert(error.message); else viewActs(); });
 }
 let ED = null;
-function emptyFlat(){ return {id:null,name:"",icon:"folder",order:(ACTS.length?Math.max(...ACTS.map(a=>a.sort_order||0))+1:1),published:false,definition:"",collectedAt:"",
+function emptyFlat(){ return {id:null,name:"",icon:"folder",order:(ACTS.length?Math.max(...ACTS.map(a=>a.sort_order||0))+1:1),published:false,definition:"",collectedAt:"",indicators:{},
   items:[],revenues:[],staff:[],monthlyCosts:[],preOperating:[],assumptions:{},phases:[],licenses:{municipal:[],technical:[],steps:[]},market:[],sources:[]}; }
 function edit(id){
   const rec = id ? ACTS.find(a => a.id === id) : null; ED = rec ? fromRecord(rec) : emptyFlat(); ED._base = rec?.template || {};
@@ -286,6 +372,12 @@ function renderEd(){
   <div><label>الحالة</label><select id="f_pub"><option value="0" ${f.published?'':'selected'}>مسودة</option><option value="1" ${f.published?'selected':''}>منشور</option></select></div></div>
   <label>التعريف</label><textarea id="f_def">${esc(f.definition)}</textarea>
   <label>تاريخ جمع البيانات</label><input id="f_col" value="${esc(f.collectedAt)}">
+  <details><summary>مؤشرات السوق (تظهر في بطاقة النشاط)</summary><div class="cols">
+   ${[["demand","مستوى الطلب"],["competition","شدة المنافسة"],["seasonality","الموسمية"],["licensing","صعوبة التراخيص"]].map(([k,l])=>`<div><label>${l} (1-5)</label><select data-ind="${k}"><option value="">غير متوفر</option>${[1,2,3,4,5].map(n=>`<option ${+(f.indicators[k]||0)===n?'selected':''}>${n}</option>`).join("")}</select></div>`).join("")}</div>
+   <label>ملاحظة الطلب</label><input data-ind="demandNote" value="${esc(f.indicators.demandNote||"")}">
+   <label>ملاحظة المنافسة</label><input data-ind="competitionNote" value="${esc(f.indicators.competitionNote||"")}">
+   <label>حصة النشاط من السوق (لا تكتبها إلا من مصدر موثوق)</label><input data-ind="marketShare" value="${esc(f.indicators.marketShare||"")}">
+   <label>مصدر حصة السوق</label><input data-ind="marketShareSource" value="${esc(f.indicators.marketShareSource||"")}"></details>
   ${tableEd("items")}${tableEd("revenues")}${tableEd("staff")}${tableEd("monthlyCosts")}${tableEd("preOperating")}
   <details><summary>افتراضات الدراسة المالية</summary><div class="cols">${A.map(c=>`<div><label>${c[1]}</label><input data-as="${c[0]}" value="${esc(f.assumptions[c[0]]??"")}" inputmode="decimal" placeholder="افتراضي"></div>`).join("")}</div></details>
   <details data-sec="phases"><summary>المراحل والمهام (${f.phases.length})</summary>
@@ -309,6 +401,7 @@ function wireEd(){
   root.querySelectorAll("[data-ph]").forEach(i => i.oninput = () => { const p = ED.phases[+i.dataset.i]; p[i.dataset.ph] = i.dataset.ph==="tasks" ? i.value.split("\n") : i.value; });
   root.querySelectorAll("[data-delph]").forEach(b => b.onclick = () => { ED.phases.splice(+b.dataset.delph,1); keepOpen("phases"); });
   const ap = root.querySelector("[data-addph]"); if (ap) ap.onclick = () => { ED.phases.push({phase:"",icon:"checkmark.seal.fill",tasks:[]}); keepOpen("phases"); };
+  root.querySelectorAll("[data-ind]").forEach(i => i.oninput = i.onchange = () => ED.indicators[i.dataset.ind] = i.value);
   root.querySelectorAll("[data-as]").forEach(i => i.oninput = () => ED.assumptions[i.dataset.as] = i.value);
   root.querySelectorAll("[data-lic]").forEach(i => i.oninput = () => ED.licenses[i.dataset.lic] = i.value.split("\n"));
   $("cancel").onclick = () => { $("ed").innerHTML = ""; ED = null; };
@@ -344,7 +437,7 @@ function viewIO(){
   $("file").onchange = async e => { const file = e.target.files[0]; if (!file) return; $("prev").innerHTML = "جارٍ القراءة…";
     try { await loadActs(); const wb = XLSX.read(await file.arrayBuffer(), {type:"array"}); const {acts, warn} = parseWorkbook(wb, ACTS);
       if (!acts.length) { $("prev").innerHTML = `<div class="msg w">لا توجد أنشطة صالحة في الملف (صفوف المثال تُتجاهل).</div>${warn.map(w=>`<div class="err">${esc(w)}</div>`).join("")}`; return; }
-      const L = {items:"تجهيزات",revenues:"مبيعات",staff:"وظائف",monthlyCosts:"مصاريف",preOperating:"ما قبل التشغيل",assumptions:"افتراضات",phases:"مراحل",licenses:"تراخيص",market:"سوق",sources:"مصادر"};
+      const L = {items:"تجهيزات",revenues:"مبيعات",staff:"وظائف",monthlyCosts:"مصاريف",preOperating:"ما قبل التشغيل",assumptions:"افتراضات",phases:"مراحل",indicators:"مؤشرات",licenses:"تراخيص",market:"سوق",sources:"مصادر"};
       $("prev").innerHTML = `<h4>المعاينة (${acts.length} نشاط)</h4><div class="wrap"><table><tr><th>النشاط</th><th>الإجراء</th><th>الأقسام المستبدلة</th></tr>` +
        acts.map(a=>`<tr><td>${esc(a.name)}</td><td><span class="tag ${a.isNew?'ok':'tr'}">${a.isNew?'جديد (مسودة ما لم يُحدَّد منشور)':'تحديث'}</span></td>
        <td>${Object.keys(a.sections).map(k=>L[k]||k).join("، ")||"البيانات الأساسية فقط"}</td></tr>`).join("") + `</table></div>` +
