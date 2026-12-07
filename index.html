@@ -256,7 +256,8 @@ async function viewHome(){
 const SUP_COLS = ["النشاط","المدينة","النوع","الفئة","الاسم","التخصص","الجوال","الموقع الإلكتروني","البريد","العنوان","خط العرض","خط الطول","رابط المصدر","تاريخ التحقق","ظاهر","ملاحظات"];
 let SUPS = [];
 async function viewSup(){
-  $("main").innerHTML = `<div class="card"><div class="row"><h3 style="margin:0">بلاغات الموردين</h3></div><div class="wrap" id="rep">جارٍ التحميل…</div></div>
+  $("main").innerHTML = `<div class="card"><div class="row"><h3 style="margin:0">مشاركات المستخدمين (موردون ومقاولون)</h3></div><div class="wrap" id="subs">جارٍ التحميل…</div></div>
+  <div class="card"><div class="row"><h3 style="margin:0">بلاغات الموردين</h3></div><div class="wrap" id="rep">جارٍ التحميل…</div></div>
   <div class="card"><div class="row"><h3 style="margin:0">الموردون المقترحون</h3>
    <span><button class="sec" id="sx">تصدير Excel</button> <button class="sec" id="st">نموذج فارغ</button></span></div>
    <div class="msg">حمّل النموذج وعبّئه ثم ارفعه. التطابق بالنشاط + المدينة + الاسم: الموجود يُحدَّث وغيره يُضاف. اكتب «رابط المصدر» و«تاريخ التحقق» لكل مورد، ولا تُدخل إلا بيانات تحققت منها.</div>
@@ -266,7 +267,7 @@ async function viewSup(){
   drawSups(); $("sq").oninput = drawSups;
   $("sx").onclick = () => exportSups(true); $("st").onclick = () => exportSups(false);
   $("sf").onchange = e => importSups(e.target.files[0]);
-  loadReports();
+  loadReports(); loadSubs();
 }
 async function loadSups(){ const {data,error} = await db.from("supplier_catalog").select("*").order("city"); if (error) throw error; SUPS = data; }
 const actName = id => (ACTS.find(a => a.id === id)||{}).name || "؟";
@@ -280,6 +281,34 @@ function drawSups(){
   document.querySelectorAll("[data-tg]").forEach(b => b.onclick = async () => {
     const s = SUPS.find(x => x.id === b.dataset.tg); const r = await db.from("supplier_catalog").update({active: s.active === false}).eq("id", s.id);
     if (r.error) return alert(r.error.message); await loadSups(); drawSups(); });
+}
+
+async function loadSubs(){
+  const {data,error} = await db.from("supplier_submissions").select("*").eq("status","جديد").order("created_at");
+  if (error){ $("subs").innerHTML = `<div class="err">${esc(error.message)}</div>`; return; }
+  if (!data.length){ $("subs").innerHTML = `<div class="msg">لا توجد مشاركات جديدة.</div>`; return; }
+  const groups = {};
+  data.forEach(s => { const k = s.activity_name+"|"+(s.phone_norm||s.name); (groups[k] ??= []).push(s); });
+  const list = Object.entries(groups).sort((a,b) => new Set(b[1].map(x=>x.user_id)).size - new Set(a[1].map(x=>x.user_id)).size);
+  $("subs").innerHTML = `<div class="msg">الأعلى تكراراً أولاً. اعتمد فقط بعد التحقق بالاتصال. الاعتماد يضيف المورد للكتالوج ويظهر للمستخدمين.</div><table><tr><th>النشاط</th><th>المدينة</th><th>النوع</th><th>الاسم</th><th>الجوال</th><th>عدد المستخدمين</th><th></th></tr>` +
+  list.map(([k,g],i) => { const s = g[0]; const users = new Set(g.map(x=>x.user_id)).size;
+    return `<tr><td>${esc(s.activity_name)}</td><td>${esc(s.city)}</td><td>${esc(s.kind)}</td><td>${esc(s.name)}</td><td>${esc(s.phone)}</td>
+    <td>${users>=3?`<span class="tag ok">${users}</span>`:users}</td>
+    <td><button data-ap="${i}">اعتماد</button> <button class="sec" data-rj="${i}">رفض</button></td></tr>`; }).join("") + `</table>`;
+  const ids = g => g.map(x => x.id);
+  document.querySelectorAll("[data-rj]").forEach(b => b.onclick = async () => {
+    const g = list[+b.dataset.rj][1]; const r = await db.from("supplier_submissions").update({status:"مرفوض"}).in("id", ids(g));
+    if (r.error) return alert(r.error.message); loadSubs(); });
+  document.querySelectorAll("[data-ap]").forEach(b => b.onclick = async () => {
+    const g = list[+b.dataset.ap][1]; const s = g[0]; const act = ACTS.find(a => a.name === s.activity_name);
+    if (!act) return alert("النشاط غير موجود في الكتالوج: "+s.activity_name);
+    const best = g.find(x => x.latitude != null) || s;
+    const row = { id: crypto.randomUUID(), activity_id: act.id, city: s.city, name: s.name, kind: s.kind, category: s.category, specialty: s.specialty, phone: s.phone,
+      website: best.website||"", email: best.email||"", address: best.address||"", latitude: best.latitude, longitude: best.longitude,
+      source_url: "مشاركات مستخدمين ("+new Set(g.map(x=>x.user_id)).size+")", verified_at: new Date().toISOString().slice(0,10), active: true, notes: "" };
+    const r = await db.from("supplier_catalog").insert(row); if (r.error) return alert(r.error.message);
+    await db.from("supplier_submissions").update({status:"معتمد"}).in("id", ids(g));
+    await loadSups(); drawSups(); loadSubs(); });
 }
 async function loadReports(){
   const {data,error} = await db.from("supplier_reports").select("*").order("created_at",{ascending:false}).limit(100);
