@@ -6,29 +6,43 @@
 <meta name="robots" content="noindex,nofollow">
 <title>لوحة إدارة ركزة</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 :root{--p:#076458;--m:#4EA993;--g:#D4A763;--s:#E6D1B2}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f6f3ee;color:#1d2b28}
-header{background:var(--p);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+header{background:var(--p);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 header b{font-size:20px}
-main{max-width:1100px;margin:20px auto;padding:0 14px}
+nav button{background:transparent;border:1px solid #ffffff66;margin-left:6px}
+nav button.on{background:#fff;color:var(--p)}
+main{max-width:1150px;margin:20px auto;padding:0 14px}
 .card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 6px #0001;margin-bottom:16px}
 .login{max-width:360px;margin:80px auto}
-input{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ccc;border-radius:10px;font-size:16px}
-button{background:var(--p);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;cursor:pointer}
+input,select,textarea{width:100%;padding:9px;margin:4px 0 8px;border:1px solid #ccc;border-radius:10px;font-size:15px;font-family:inherit}
+textarea{min-height:80px}
+button{background:var(--p);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-size:14px;cursor:pointer}
 button.sec{background:#fff;color:var(--p);border:1px solid var(--p)}
+button.red{background:#b94a48}
+button.sm{padding:5px 10px;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .stat{background:var(--p);color:#fff;border-radius:12px;padding:14px;text-align:center}
 .stat b{display:block;font-size:28px;color:var(--s)}
-.tabs button{margin-left:6px}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:9px 8px;border-bottom:1px solid #eee;text-align:right}
-th{background:#f0ece4}
-.tag{padding:2px 9px;border-radius:20px;font-size:12px;color:#fff}
-.ok{background:var(--m)}.tr{background:var(--g)}.ex{background:#b94a48}
+th,td{padding:7px 6px;border-bottom:1px solid #eee;text-align:right;vertical-align:top}
+th{background:#f0ece4;white-space:nowrap}
+td input,td select{margin:0}
+.tag{padding:2px 9px;border-radius:20px;font-size:12px;color:#fff;white-space:nowrap}
+.ok{background:var(--m)}.tr{background:var(--g)}.ex{background:#b94a48}.gray{background:#888}
 .wrap{overflow-x:auto}
 .err{color:#b94a48;min-height:20px}
+.good{color:var(--p)}
+details{border:1px solid #eee;border-radius:12px;padding:10px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+label{font-size:13px;color:#555}
+.msg{padding:10px 14px;border-radius:10px;background:#e9f5f0;margin:10px 0}
+.msg.w{background:#fff4e0}
 </style>
 </head>
 <body>
@@ -36,65 +50,309 @@ th{background:#f0ece4}
 <script>
 const SUPABASE_URL = "https://nllnztdynpnfgsmwlyxm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_CyylgFyuza6abOcPO3qy1g_xu9JpF8s"; // مفتاح عام آمن
+const SCHEMA = [["activities", "الأنشطة", "النشاط الأساسي", [["name", "اسم النشاط", "t"], ["icon", "الأيقونة", "t"], ["order", "الترتيب", "n"], ["published", "منشور", "b"], ["definition", "التعريف", "t"], ["collectedAt", "تاريخ جمع البيانات", "t"]]], ["items", "التجهيزات", "التجهيزات والمعدات الافتراضية", [["act", "النشاط", "t"], ["name", "البند", "t"], ["category", "التصنيف", "s:معدات|تجهيزات|ديكورات"], ["quantity", "الكمية", "n"], ["estimatedPrice", "السعر التقديري للوحدة", "n"], ["usefulLifeYears", "العمر الافتراضي (سنوات)", "n"]]], ["revenues", "المبيعات", "المنتجات والخدمات المبيعة", [["act", "النشاط", "t"], ["name", "المنتج أو الخدمة", "t"], ["monthlyUnits", "الكمية الشهرية", "n"], ["unitPrice", "سعر البيع", "n"], ["unitCost", "تكلفة الوحدة", "n"]]], ["staff", "الوظائف", "الوظائف والرواتب", [["act", "النشاط", "t"], ["title", "المسمى الوظيفي", "t"], ["count", "العدد", "n"], ["monthlySalary", "الراتب الشهري", "n"]]], ["monthlyCosts", "مصاريف التشغيل", "المصاريف التشغيلية الشهرية", [["act", "النشاط", "t"], ["name", "البند", "t"], ["amount", "المبلغ الشهري", "n"]]], ["preOperating", "ما قبل التشغيل", "مصاريف ما قبل التشغيل", [["act", "النشاط", "t"], ["name", "البند", "t"], ["amount", "المبلغ", "n"]]], ["assumptions", "الافتراضات", "افتراضات الدراسة المالية", [["act", "النشاط", "t"], ["growthRate", "نمو المبيعات %", "n"], ["salaryGrowth", "نمو الرواتب %", "n"], ["operatingGrowth", "نمو المصاريف التشغيلية %", "n"], ["allowancesPercent", "بدلات وحوافز %", "n"], ["contingencyPercent", "احتياطي طوارئ %", "n"], ["workingCapitalMonths", "أشهر رأس المال التشغيلي", "n"], ["zakatRate", "الزكاة %", "n"], ["loanPercent", "نسبة التمويل البنكي %", "n"], ["loanInterestRate", "فائدة القرض %", "n"], ["loanYears", "مدة القرض (سنوات)", "n"], ["discountRate", "معدل الخصم %", "n"]]], ["phases", "المراحل", "مراحل المشروع ومهامها", [["act", "النشاط", "t"], ["phase", "المرحلة", "t"], ["icon", "أيقونة المرحلة", "t"], ["task", "المهمة", "t"]]], ["licenses", "التراخيص والمستندات", "التراخيص والمستندات والاشتراطات", [["act", "النشاط", "t"], ["kind", "النوع", "s:اشتراطات البلدية|اشتراطات فنية|خطوات الترخيص"], ["text", "البند", "t"]]], ["market", "السوق", "معلومات السوق", [["act", "النشاط", "t"], ["title", "العنوان", "t"], ["text", "النص", "t"], ["source", "المصدر", "t"]]], ["sources", "المصادر", "روابط المصادر", [["act", "النشاط", "t"], ["title", "العنوان", "t"], ["url", "الرابط", "t"]]]];
+const KINDS = ["اشتراطات البلدية", "اشتراطات فنية", "خطوات الترخيص"], CATS = ["معدات", "تجهيزات", "ديكورات"], EX = "مثال - نشاط تجريبي";
+const KIND_KEY = {[KINDS[0]]:"municipal",[KINDS[1]]:"technical",[KINDS[2]]:"steps"};
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const app = document.getElementById("app");
+const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = d => d ? new Date(d).toLocaleDateString("ar-SA-u-ca-gregory", {year:"numeric",month:"short",day:"numeric"}) : "—";
+const uid = () => crypto.randomUUID().toUpperCase();
+const AR = "٠١٢٣٤٥٦٧٨٩";
+const num = v => { if (v === "" || v == null) return 0; if (typeof v === "number") return v;
+  const s = String(v).replace(/[٠-٩]/g, c => AR.indexOf(c)).replace(/[,٬،\s]/g, "").replace("٫", ".");
+  const n = Number(s); return isNaN(n) ? NaN : n; };
+const str = v => v == null ? "" : String(v).trim();
+const sec = k => SCHEMA.find(s => s[0] === k);
 
+/* ---------- النموذج: قالب الخادم <-> صيغة مسطّحة ---------- */
+const A_KEYS = sec("assumptions")[3].map(c => c[0]).filter(k => k !== "act");
+function fromRecord(r){
+  const t = r.template || {}, p = t.plan || {}, i = t.info || {};
+  return { id:r.id, name:r.name, icon:r.icon||"folder", order:r.sort_order||0, published:!!r.published,
+    definition:i.definition||"", collectedAt:i.collectedAt||"",
+    items:(t.items||[]).map(x=>({name:x.name,category:x.category,quantity:x.quantity,estimatedPrice:x.estimatedPrice,usefulLifeYears:x.usefulLifeYears})),
+    revenues:(p.revenues||[]).map(x=>({name:x.name,monthlyUnits:x.monthlyUnits,unitPrice:x.unitPrice,unitCost:x.unitCost})),
+    staff:(p.staff||[]).map(x=>({title:x.title,count:x.count,monthlySalary:x.monthlySalary})),
+    monthlyCosts:(p.monthlyCosts||[]).map(x=>({name:x.name,amount:x.amount})),
+    preOperating:(p.preOperating||[]).map(x=>({name:x.name,amount:x.amount})),
+    assumptions:Object.assign({}, p.assumptions||{}),
+    phases:(t.phases||[]).map(x=>({phase:x.title,icon:x.icon,tasks:(x.tasks||[]).map(k=>k.title)})),
+    licenses:{municipal:[...(i.municipal||[])],technical:[...(i.technical||[])],steps:[...(i.steps||[])]},
+    market:(i.market||[]).map(x=>({title:x.title,text:x.text,source:x.source})),
+    sources:(i.sources||[]).map(x=>({title:x.title,url:x.url})) };
+}
+const cat = c => CATS.includes(c) ? c : CATS[0];
+function toTemplate(f, base){
+  const t = JSON.parse(JSON.stringify(base || {}));
+  t.items ??= []; t.phases ??= []; t.plan ??= {};
+  const P = t.plan; for (const k of ["revenues","staff","monthlyCosts","preOperating"]) P[k] ??= []; P.assumptions ??= {};
+  if (f.items) t.items = f.items.map(r=>({id:uid(),name:str(r.name),category:cat(r.category),quantity:Math.max(1,Math.round(num(r.quantity))||1),
+      estimatedPrice:num(r.estimatedPrice)||0,usefulLifeYears:Math.max(1,Math.round(num(r.usefulLifeYears))||1),quotes:[]}));
+  if (f.revenues) P.revenues = f.revenues.map(r=>({id:uid(),name:str(r.name),monthlyUnits:num(r.monthlyUnits)||0,unitPrice:num(r.unitPrice)||0,unitCost:num(r.unitCost)||0}));
+  if (f.staff) P.staff = f.staff.map(r=>({id:uid(),title:str(r.title),count:Math.max(1,Math.round(num(r.count))||1),monthlySalary:num(r.monthlySalary)||0}));
+  if (f.monthlyCosts) P.monthlyCosts = f.monthlyCosts.map(r=>({id:uid(),name:str(r.name),amount:num(r.amount)||0}));
+  if (f.preOperating) P.preOperating = f.preOperating.map(r=>({id:uid(),name:str(r.name),amount:num(r.amount)||0}));
+  if (f.assumptions) for (const k of A_KEYS) if (f.assumptions[k] !== undefined && f.assumptions[k] !== "") P.assumptions[k] = num(f.assumptions[k]);
+  if (f.phases) t.phases = f.phases.map(ph=>({id:uid(),title:str(ph.phase),icon:str(ph.icon)||"checkmark.seal.fill",
+      tasks:ph.tasks.filter(x=>str(x)).map(x=>({id:uid(),title:str(x),isDone:false,note:""}))}));
+  const infoTouched = ["definition","collectedAt","licenses","market","sources"].some(k => f[k] !== undefined);
+  if (infoTouched){
+    const i = t.info || {}; for (const k of ["market","municipal","technical","steps","sources"]) i[k] ??= [];
+    i.definition ??= ""; i.collectedAt ??= "";
+    if (f.definition !== undefined) i.definition = str(f.definition);
+    if (f.collectedAt !== undefined) i.collectedAt = str(f.collectedAt);
+    if (f.licenses) for (const k of ["municipal","technical","steps"]) if (f.licenses[k]) i[k] = f.licenses[k].map(str).filter(Boolean);
+    if (f.market) i.market = f.market.map(r=>({title:str(r.title),text:str(r.text),source:str(r.source)}));
+    if (f.sources) i.sources = f.sources.map(r=>({title:str(r.title),url:str(r.url)}));
+    t.info = i;
+  }
+  return t;
+}
+
+/* ---------- Excel ---------- */
+function headerMap(headerRow, cols){
+  const m = {}; cols.forEach(([k,h],idx) => { let j = headerRow.findIndex(x => str(x) === h); m[k] = j >= 0 ? j : idx; }); return m;
+}
+function sheetRows(wb, name){
+  const ws = wb.Sheets[name]; if (!ws) return null;
+  const a = XLSX.utils.sheet_to_json(ws, {header:1, defval:"", blankrows:false});
+  if (!a.length) return [];
+  const cols = sec(SCHEMA.find(s=>s[1]===name)[0])[3], m = headerMap(a[0], cols);
+  return a.slice(1).map((r,i)=>{ const o={_row:i+2}; for (const [k] of cols) o[k]=r[m[k]] ?? ""; return o; })
+          .filter(o => cols.some(([k]) => str(o[k]) !== ""));
+}
+function parseWorkbook(wb, existing){
+  const warn = [], acts = {}; const byName = {}; existing.forEach(e => byName[e.name] = e);
+  const skip = n => !n || n.startsWith("مثال");
+  const get = n => acts[n] ??= {name:n, isNew:!byName[n], sections:{}, basic:false};
+  const basic = sheetRows(wb, "الأنشطة") || [];
+  for (const r of basic){
+    const n = str(r.name); if (skip(n)) continue; const a = get(n); a.basic = true;
+    a.icon = str(r.icon) || (byName[n]?.icon || "folder"); a.order = str(r.order) === "" ? (byName[n]?.sort_order ?? 0) : num(r.order);
+    a.published = str(r.published) === "" ? (byName[n]?.published ?? false) : ["نعم","yes","true","1"].includes(str(r.published).toLowerCase());
+    a.flat = a.flat || {}; if (str(r.definition) !== "") a.flat.definition = str(r.definition);
+    if (str(r.collectedAt) !== "") a.flat.collectedAt = str(r.collectedAt);
+  }
+  const ensure = (n, rowNo, sheet) => { if (skip(n)) return null;
+    if (!acts[n] && !byName[n]) { warn.push(`${sheet} صف ${rowNo}: النشاط «${n}» غير موجود في ورقة «الأنشطة» ولا في النظام، تم تجاهله`); return null; }
+    const a = get(n); a.flat ??= {}; return a; };
+  const simple = (key, sheet, map) => { const rows = sheetRows(wb, sheet) || [];
+    for (const r of rows){ const a = ensure(str(r.act), r._row, sheet); if (!a) continue;
+      const o = map(r, a); if (!o) continue; (a.flat[key] ??= []).push(o); a.sections[key] = true; } };
+  const chkNum = (r, ks, sheet) => { for (const k of ks) if (isNaN(num(r[k]))) { warn.push(`${sheet} صف ${r._row}: قيمة غير رقمية في «${k}»`); return false; } return true; };
+  simple("items","التجهيزات",(r)=> str(r.name) && chkNum(r,["quantity","estimatedPrice","usefulLifeYears"],"التجهيزات") ?
+      ((str(r.category) && !CATS.includes(str(r.category))) && warn.push(`التجهيزات صف ${r._row}: تصنيف غير معروف «${str(r.category)}» (سيُعتمد «${CATS[0]}»)`), r) : null);
+  simple("revenues","المبيعات",(r)=> str(r.name) && chkNum(r,["monthlyUnits","unitPrice","unitCost"],"المبيعات") ? r : null);
+  simple("staff","الوظائف",(r)=> str(r.title) && chkNum(r,["count","monthlySalary"],"الوظائف") ? r : null);
+  simple("monthlyCosts","مصاريف التشغيل",(r)=> str(r.name) && chkNum(r,["amount"],"مصاريف التشغيل") ? r : null);
+  simple("preOperating","ما قبل التشغيل",(r)=> str(r.name) && chkNum(r,["amount"],"ما قبل التشغيل") ? r : null);
+  simple("market","السوق",(r)=> str(r.title)||str(r.text) ? r : null);
+  simple("sources","المصادر",(r)=> str(r.title)||str(r.url) ? r : null);
+  for (const r of sheetRows(wb,"الافتراضات")||[]){ const a = ensure(str(r.act), r._row, "الافتراضات"); if (!a) continue;
+    if (!chkNum(r, A_KEYS, "الافتراضات")) continue; a.flat.assumptions = r; a.sections.assumptions = true; }
+  for (const r of sheetRows(wb,"المراحل")||[]){ const a = ensure(str(r.act), r._row, "المراحل"); if (!a) continue;
+    if (!str(r.phase)) continue; a.flat.phases ??= []; let p = a.flat.phases.find(x=>x.phase===str(r.phase));
+    if (!p) a.flat.phases.push(p = {phase:str(r.phase), icon:str(r.icon), tasks:[]}); if (!p.icon) p.icon = str(r.icon);
+    if (str(r.task)) p.tasks.push(str(r.task)); a.sections.phases = true; }
+  for (const r of sheetRows(wb,"التراخيص والمستندات")||[]){ const a = ensure(str(r.act), r._row, "التراخيص والمستندات"); if (!a) continue;
+    const k = KIND_KEY[str(r.kind)]; if (!k){ warn.push(`التراخيص والمستندات صف ${r._row}: نوع غير معروف «${str(r.kind)}»`); continue; }
+    if (!str(r.text)) continue; a.flat.licenses ??= {}; (a.flat.licenses[k] ??= []).push(str(r.text)); a.sections.licenses = true; }
+  for (const a of Object.values(acts)){ if (a.flat?.definition !== undefined) a.sections.definition = true; if (a.flat?.collectedAt !== undefined) a.sections.collectedAt = true; }
+  return {acts: Object.values(acts), warn};
+}
+async function applyImport(list){
+  let ok = 0, fail = [];
+  const {data:cur} = await db.from("activities").select("*");
+  const byName = {}; (cur||[]).forEach(e => byName[e.name] = e);
+  for (const a of list){
+    const ex = byName[a.name]; const f = a.flat || {};
+    const row = { name:a.name, template: toTemplate(f, ex?.template), updated_at:new Date().toISOString() };
+    if (a.basic || !ex){ row.icon = a.icon || ex?.icon || "folder"; row.sort_order = a.order ?? ex?.sort_order ?? 0; row.published = a.published ?? ex?.published ?? false; }
+    const res = ex ? await db.from("activities").update(row).eq("id", ex.id) : await db.from("activities").insert(row);
+    if (res.error) fail.push(`${a.name}: ${res.error.message}`); else ok++;
+  }
+  return {ok, fail};
+}
+function exportWorkbook(acts){
+  const wb = XLSX.utils.book_new();
+  for (const [key,name,title,cols] of SCHEMA){
+    const rows = [cols.map(c=>c[1])];
+    for (const r of acts){ const f = fromRecord(r);
+      if (key==="activities") rows.push([f.name,f.icon,f.order,f.published?"نعم":"لا",f.definition,f.collectedAt]);
+      else if (key==="assumptions"){ if (Object.keys(f.assumptions).length) rows.push([f.name,...A_KEYS.map(k=>f.assumptions[k] ?? "")]); }
+      else if (key==="phases") f.phases.forEach(p=> (p.tasks.length?p.tasks:[""]).forEach(t=>rows.push([f.name,p.phase,p.icon,t])));
+      else if (key==="licenses") for (const [kn,k] of Object.entries(KIND_KEY)) f.licenses[k].forEach(t=>rows.push([f.name,kn,t]));
+      else f[key].forEach(o=>rows.push([f.name,...cols.slice(1).map(c=>o[c[0]] ?? "")]));
+    }
+    const ws = XLSX.utils.aoa_to_sheet(rows); ws["!cols"] = cols.map(()=>({wch:26}));
+    if (!ws["!views"]) ws["!views"] = [{RTL:true}]; wb.Workbook ??= {}; wb.Workbook.Views = [{RTL:true}];
+    XLSX.utils.book_append_sheet(wb, ws, name);
+  }
+  XLSX.writeFile(wb, "rakza_activities_export.xlsx");
+}
+
+/* ---------- الدخول ---------- */
 function showLogin(msg){
   app.innerHTML = `<div class="card login"><h2>لوحة إدارة ركزة</h2>
   <input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="username">
   <input id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password">
-  <div class="err" id="err">${esc(msg||"")}</div>
-  <button id="go">دخول</button></div>`;
-  const go = async () => {
-    const {error} = await db.auth.signInWithPassword({email:em.value.trim(), password:pw.value});
-    if (error) return showLogin("بيانات الدخول غير صحيحة");
-    boot();
-  };
-  document.getElementById("go").onclick = go;
-  pw.onkeydown = e => { if (e.key==="Enter") go(); };
+  <div class="err" id="err">${esc(msg||"")}</div><button id="go">دخول</button></div>`;
+  const go = async () => { const {error} = await db.auth.signInWithPassword({email:$("em").value.trim(), password:$("pw").value});
+    if (error) return showLogin("بيانات الدخول غير صحيحة"); boot(); };
+  $("go").onclick = go; $("pw").onkeydown = e => { if (e.key==="Enter") go(); };
 }
-
 async function boot(){
-  const {data:{session}} = await db.auth.getSession();
-  if (!session) return showLogin();
+  const {data:{session}} = await db.auth.getSession(); if (!session) return showLogin();
   const {data:prof} = await db.from("profiles").select("is_admin").eq("id", session.user.id).single();
   if (!prof || !prof.is_admin){ await db.auth.signOut(); return showLogin("هذا الحساب ليس حساب إدارة"); }
-  showDash();
+  shell(); tab("home");
+}
+function shell(){
+  app.innerHTML = `<header><b>ركزة | الإدارة</b><nav>
+   <button data-t="home">الرئيسية</button><button data-t="acts">الأنشطة</button><button data-t="io">استيراد وتصدير</button></nav>
+   <button class="sec" id="out">خروج</button></header><main id="main"></main>`;
+  document.querySelectorAll("nav button").forEach(b => b.onclick = () => tab(b.dataset.t));
+  $("out").onclick = async () => { await db.auth.signOut(); showLogin(); };
+}
+function tab(t){
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  ({home:viewHome, acts:viewActs, io:viewIO})[t]();
 }
 
-async function showDash(){
-  app.innerHTML = `<header><b>ركزة | الإدارة</b><button class="sec" id="out">خروج</button></header>
-  <main><div class="card"><div class="grid" id="stats">جارٍ التحميل…</div></div>
-  <div class="card"><h3>المشتركون</h3><input id="q" placeholder="بحث بالاسم أو البريد">
-  <div class="wrap" id="tbl"></div></div></main>`;
-  document.getElementById("out").onclick = async () => { await db.auth.signOut(); showLogin(); };
-
+/* ---------- الرئيسية ---------- */
+async function viewHome(){
+  $("main").innerHTML = `<div class="card"><div class="grid" id="stats">جارٍ التحميل…</div></div>
+  <div class="card"><h3>المشتركون</h3><input id="q" placeholder="بحث بالاسم أو البريد"><div class="wrap" id="tbl"></div></div>`;
   const st = await db.rpc("admin_stats");
-  if (st.error){ stats.innerHTML = `<div class="err">${esc(st.error.message)} — تأكد من تشغيل ملف SQL</div>`; return; }
+  if (st.error){ $("stats").innerHTML = `<div class="err">${esc(st.error.message)}</div>`; return; }
   const s = st.data;
-  const items = [["إجمالي المسجلين",s.users],["في التجربة",s.in_trial],["مشتركون فعّالون",s.active_paid],["منتهية",s.expired],
-    ["عمليات الشراء",s.purchases],["تقارير مفتوحة",s.reports],["أنشطة منشورة",s.activities_published],["جدد آخر 7 أيام",s.new_7d]];
-  stats.innerHTML = items.map(([k,v]) => `<div class="stat"><b>${v}</b>${k}</div>`).join("");
-
+  $("stats").innerHTML = [["إجمالي المسجلين",s.users],["في التجربة",s.in_trial],["مشتركون فعّالون",s.active_paid],["منتهية",s.expired],
+    ["عمليات الشراء",s.purchases],["تقارير مفتوحة",s.reports],["أنشطة منشورة",s.activities_published],["جدد آخر 7 أيام",s.new_7d]]
+    .map(([k,v]) => `<div class="stat"><b>${v}</b>${k}</div>`).join("");
   const sub = await db.rpc("admin_subscribers");
-  if (sub.error){ tbl.innerHTML = `<div class="err">${esc(sub.error.message)}</div>`; return; }
+  if (sub.error){ $("tbl").innerHTML = `<div class="err">${esc(sub.error.message)}</div>`; return; }
   const rows = sub.data;
-  const draw = () => {
-    const t = q.value.trim().toLowerCase();
+  const draw = () => { const t = $("q").value.trim().toLowerCase();
     const list = rows.filter(r => !t || (r.email||"").toLowerCase().includes(t) || (r.full_name||"").toLowerCase().includes(t));
-    tbl.innerHTML = `<table><tr><th>الاسم</th><th>البريد</th><th>التسجيل</th><th>الحالة</th><th>أنشطة فعّالة</th><th>آخر انتهاء</th><th>مشتريات</th></tr>` +
-    list.map(r => {
-      const now = Date.now();
-      const active = r.activities_count > 0;
-      const trial = new Date(r.trial_ends_at).getTime() > now;
+    $("tbl").innerHTML = `<table><tr><th>الاسم</th><th>البريد</th><th>التسجيل</th><th>الحالة</th><th>أنشطة فعّالة</th><th>آخر انتهاء</th><th>مشتريات</th></tr>` +
+    list.map(r => { const active = r.activities_count > 0, trial = new Date(r.trial_ends_at).getTime() > Date.now();
       const tag = active ? `<span class="tag ok">مشترك</span>` : trial ? `<span class="tag tr">تجربة</span>` : `<span class="tag ex">منتهي</span>`;
-      return `<tr><td>${esc(r.full_name)}</td><td>${esc(r.email)}</td><td>${fmt(r.created_at)}</td><td>${tag}</td>
-      <td>${r.activities_count}</td><td>${fmt(r.last_expiry)}</td><td>${r.purchases_count}</td></tr>`;
-    }).join("") + `</table>`;
-  };
-  q.oninput = draw; draw();
+      return `<tr><td>${esc(r.full_name)}</td><td>${esc(r.email)}</td><td>${fmt(r.created_at)}</td><td>${tag}</td><td>${r.activities_count}</td><td>${fmt(r.last_expiry)}</td><td>${r.purchases_count}</td></tr>`; }).join("") + `</table>`; };
+  $("q").oninput = draw; draw();
+}
+
+/* ---------- الأنشطة ---------- */
+let ACTS = [];
+async function loadActs(){ const {data,error} = await db.from("activities").select("*").order("sort_order"); if (error) throw error; ACTS = data; }
+async function viewActs(){
+  $("main").innerHTML = `<div class="card"><div class="row"><h3 style="margin:0">الأنشطة</h3><button id="add">+ نشاط جديد</button></div>
+  <div class="wrap" id="list">جارٍ التحميل…</div><div class="msg w">لا يوجد حذف مباشر من هنا حمايةً لمشتريات المشتركين؛ استخدم «إلغاء النشر» لإخفاء النشاط. الحذف النهائي متاح فقط لنشاط بلا مشتريات.</div></div><div id="ed"></div>`;
+  $("add").onclick = () => edit(null);
+  try { await loadActs(); } catch(e){ $("list").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  $("list").innerHTML = `<table><tr><th>الترتيب</th><th>الاسم</th><th>الأيقونة</th><th>الحالة</th><th>تجهيزات</th><th>وظائف</th><th>مراحل</th><th></th></tr>` +
+   ACTS.map(a => { const t=a.template||{}, p=t.plan||{};
+     return `<tr><td>${a.sort_order}</td><td>${esc(a.name)}</td><td>${esc(a.icon)}</td>
+     <td><span class="tag ${a.published?'ok':'gray'}">${a.published?'منشور':'مسودة'}</span></td>
+     <td>${(t.items||[]).length}</td><td>${(p.staff||[]).length}</td><td>${(t.phases||[]).length}</td>
+     <td><button class="sm" data-e="${a.id}">تعديل</button> <button class="sm sec" data-p="${a.id}">${a.published?'إلغاء النشر':'نشر'}</button></td></tr>`; }).join("") + `</table>`;
+  $("list").querySelectorAll("[data-e]").forEach(b => b.onclick = () => edit(b.dataset.e));
+  $("list").querySelectorAll("[data-p]").forEach(b => b.onclick = async () => { const a = ACTS.find(x=>x.id===b.dataset.p);
+    const {error} = await db.from("activities").update({published:!a.published, updated_at:new Date().toISOString()}).eq("id", a.id);
+    if (error) alert(error.message); else viewActs(); });
+}
+let ED = null;
+function emptyFlat(){ return {id:null,name:"",icon:"folder",order:(ACTS.length?Math.max(...ACTS.map(a=>a.sort_order||0))+1:1),published:false,definition:"",collectedAt:"",
+  items:[],revenues:[],staff:[],monthlyCosts:[],preOperating:[],assumptions:{},phases:[],licenses:{municipal:[],technical:[],steps:[]},market:[],sources:[]}; }
+function edit(id){
+  const rec = id ? ACTS.find(a => a.id === id) : null; ED = rec ? fromRecord(rec) : emptyFlat(); ED._base = rec?.template || {};
+  renderEd(); $("ed").scrollIntoView({behavior:"smooth"});
+}
+function tableEd(key, flatKey){
+  const [, , title, cols] = sec(key); const c2 = cols.filter(c => c[0] !== "act"); const rows = ED[flatKey || key];
+  const inp = (c,v,i) => c[2].startsWith("s:") ? `<select data-k="${c[0]}" data-i="${i}">${c[2].slice(2).split("|").map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join("")}</select>`
+     : `<input data-k="${c[0]}" data-i="${i}" value="${esc(v)}" ${c[2]==='n'?'inputmode="decimal"':''}>`;
+  return `<details data-sec="${key}"><summary>${title} (${rows.length})</summary><div class="wrap"><table><tr>${c2.map(c=>`<th>${c[1]}</th>`).join("")}<th></th></tr>` +
+   rows.map((r,i)=>`<tr>${c2.map(c=>`<td>${inp(c,r[c[0]]??"",i)}</td>`).join("")}<td><button class="sm red" data-del="${i}">×</button></td></tr>`).join("") +
+   `</table></div><button class="sm sec" data-add="1">+ إضافة صف</button></details>`;
+}
+function renderEd(){
+  const f = ED; const A = sec("assumptions")[3].filter(c=>c[0]!=="act");
+  $("ed").innerHTML = `<div class="card"><h3>${f.id?'تعديل: '+esc(f.name):'نشاط جديد'}</h3>
+  <div class="cols"><div><label>اسم النشاط</label><input id="f_name" value="${esc(f.name)}"></div>
+  <div><label>الأيقونة (SF Symbol)</label><input id="f_icon" value="${esc(f.icon)}"></div>
+  <div><label>الترتيب</label><input id="f_order" value="${esc(f.order)}" inputmode="numeric"></div>
+  <div><label>الحالة</label><select id="f_pub"><option value="0" ${f.published?'':'selected'}>مسودة</option><option value="1" ${f.published?'selected':''}>منشور</option></select></div></div>
+  <label>التعريف</label><textarea id="f_def">${esc(f.definition)}</textarea>
+  <label>تاريخ جمع البيانات</label><input id="f_col" value="${esc(f.collectedAt)}">
+  ${tableEd("items")}${tableEd("revenues")}${tableEd("staff")}${tableEd("monthlyCosts")}${tableEd("preOperating")}
+  <details><summary>افتراضات الدراسة المالية</summary><div class="cols">${A.map(c=>`<div><label>${c[1]}</label><input data-as="${c[0]}" value="${esc(f.assumptions[c[0]]??"")}" inputmode="decimal" placeholder="افتراضي"></div>`).join("")}</div></details>
+  <details data-sec="phases"><summary>المراحل والمهام (${f.phases.length})</summary>
+   ${f.phases.map((p,i)=>`<div class="card" style="box-shadow:none;border:1px solid #eee"><div class="cols"><div><label>المرحلة</label><input data-ph="phase" data-i="${i}" value="${esc(p.phase)}"></div>
+   <div><label>الأيقونة</label><input data-ph="icon" data-i="${i}" value="${esc(p.icon)}"></div></div>
+   <label>المهام (مهمة في كل سطر)</label><textarea data-ph="tasks" data-i="${i}">${esc(p.tasks.join("\n"))}</textarea><button class="sm red" data-delph="${i}">حذف المرحلة</button></div>`).join("")}
+   <button class="sm sec" data-addph="1">+ إضافة مرحلة</button></details>
+  <details><summary>التراخيص والمستندات والاشتراطات</summary>
+   ${KINDS.map(k=>`<label>${k} (بند في كل سطر)</label><textarea data-lic="${KIND_KEY[k]}">${esc(f.licenses[KIND_KEY[k]].join("\n"))}</textarea>`).join("")}</details>
+  ${tableEd("market")}${tableEd("sources")}
+  <div class="row" style="margin-top:14px"><button id="save">حفظ</button><button class="sec" id="cancel">إغلاق</button>
+   ${f.id?'<button class="red sm" id="del">حذف نهائي</button>':''}<span id="sv"></span></div></div>`;
+  wireEd();
+}
+function wireEd(){
+  const root = $("ed");
+  root.querySelectorAll("details[data-sec]").forEach(d => { const key = d.dataset.sec; if (key === "phases") return;
+    d.oninput = d.onchange = e => { const t = e.target; if (t.dataset.k) ED[key][+t.dataset.i][t.dataset.k] = t.value; };
+    d.querySelector("[data-add]").onclick = () => { const o = {}; sec(key)[3].forEach(c=>{ if (c[0]!=="act") o[c[0]] = c[2].startsWith("s:")?c[2].slice(2).split("|")[0]:""; }); ED[key].push(o); keepOpen(key); };
+    d.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { ED[key].splice(+b.dataset.del,1); keepOpen(key); }); });
+  root.querySelectorAll("[data-ph]").forEach(i => i.oninput = () => { const p = ED.phases[+i.dataset.i]; p[i.dataset.ph] = i.dataset.ph==="tasks" ? i.value.split("\n") : i.value; });
+  root.querySelectorAll("[data-delph]").forEach(b => b.onclick = () => { ED.phases.splice(+b.dataset.delph,1); keepOpen("phases"); });
+  const ap = root.querySelector("[data-addph]"); if (ap) ap.onclick = () => { ED.phases.push({phase:"",icon:"checkmark.seal.fill",tasks:[]}); keepOpen("phases"); };
+  root.querySelectorAll("[data-as]").forEach(i => i.oninput = () => ED.assumptions[i.dataset.as] = i.value);
+  root.querySelectorAll("[data-lic]").forEach(i => i.oninput = () => ED.licenses[i.dataset.lic] = i.value.split("\n"));
+  $("cancel").onclick = () => { $("ed").innerHTML = ""; ED = null; };
+  $("save").onclick = saveEd;
+  const d = $("del"); if (d) d.onclick = async () => { if (!confirm("حذف نهائي لـ «"+ED.name+"»؟ لا يمكن التراجع.")) return;
+    const {error} = await db.rpc("admin_delete_activity", {a: ED.id}); if (error) return alert(error.message.includes("purchases") ? "لا يمكن الحذف: عليه مشتريات. استخدم إلغاء النشر." : error.message);
+    ED = null; viewActs(); };
+}
+function keepOpen(key){ const open = [...document.querySelectorAll("#ed details")].map(d=>d.open); renderEd();
+  document.querySelectorAll("#ed details").forEach((d,i)=>{ d.open = open[i] || d.dataset.sec===key; }); }
+async function saveEd(){
+  const f = ED; f.name = $("f_name").value.trim(); f.icon = $("f_icon").value.trim() || "folder"; f.order = Math.round(num($("f_order").value)) || 0;
+  f.published = $("f_pub").value === "1"; f.definition = $("f_def").value; f.collectedAt = $("f_col").value;
+  if (!f.name) return alert("اكتب اسم النشاط");
+  const bad = []; for (const [k,ks] of [["items",["quantity","estimatedPrice","usefulLifeYears"]],["revenues",["monthlyUnits","unitPrice","unitCost"]],["staff",["count","monthlySalary"]],["monthlyCosts",["amount"]],["preOperating",["amount"]]])
+    f[k].forEach((r,i)=>ks.forEach(x=>{ if (isNaN(num(r[x]))) bad.push(`${sec(k)[2]} صف ${i+1}`); }));
+  if (bad.length) return alert("قيم غير رقمية في: " + [...new Set(bad)].join("، "));
+  const flat = {...f, items:f.items.filter(r=>str(r.name)), revenues:f.revenues.filter(r=>str(r.name)), staff:f.staff.filter(r=>str(r.title)),
+    monthlyCosts:f.monthlyCosts.filter(r=>str(r.name)), preOperating:f.preOperating.filter(r=>str(r.name)), phases:f.phases.filter(p=>str(p.phase)),
+    market:f.market.filter(r=>str(r.title)||str(r.text)), sources:f.sources.filter(r=>str(r.title)||str(r.url))};
+  const row = {name:f.name, icon:f.icon, sort_order:f.order, published:f.published, template:toTemplate(flat, f._base), updated_at:new Date().toISOString()};
+  const res = f.id ? await db.from("activities").update(row).eq("id", f.id) : await db.from("activities").insert(row);
+  if (res.error) return alert(res.error.message.includes("duplicate") ? "اسم النشاط مكرر" : res.error.message);
+  $("sv").innerHTML = `<span class="good">تم الحفظ ✓</span>`; await viewActs();
+}
+
+/* ---------- استيراد وتصدير ---------- */
+function viewIO(){
+  $("main").innerHTML = `<div class="card"><h3>نموذج Excel</h3><p>حمّل النموذج الشامل، عبّئه (ورقة لكل جزء، وفيه تعليمات ومثال)، ثم ارفعه هنا.</p>
+  <div class="row"><a href="rakza_activities_template.xlsx" download><button>تحميل النموذج الفارغ</button></a><button class="sec" id="exp">تصدير الأنشطة الحالية</button></div></div>
+  <div class="card"><h3>استيراد ملف</h3><input type="file" id="file" accept=".xlsx,.xls"><div id="prev"></div></div>`;
+  $("exp").onclick = async () => { try { await loadActs(); exportWorkbook(ACTS); } catch(e){ alert(e.message); } };
+  $("file").onchange = async e => { const file = e.target.files[0]; if (!file) return; $("prev").innerHTML = "جارٍ القراءة…";
+    try { await loadActs(); const wb = XLSX.read(await file.arrayBuffer(), {type:"array"}); const {acts, warn} = parseWorkbook(wb, ACTS);
+      if (!acts.length) { $("prev").innerHTML = `<div class="msg w">لا توجد أنشطة صالحة في الملف (صفوف المثال تُتجاهل).</div>${warn.map(w=>`<div class="err">${esc(w)}</div>`).join("")}`; return; }
+      const L = {items:"تجهيزات",revenues:"مبيعات",staff:"وظائف",monthlyCosts:"مصاريف",preOperating:"ما قبل التشغيل",assumptions:"افتراضات",phases:"مراحل",licenses:"تراخيص",market:"سوق",sources:"مصادر"};
+      $("prev").innerHTML = `<h4>المعاينة (${acts.length} نشاط)</h4><div class="wrap"><table><tr><th>النشاط</th><th>الإجراء</th><th>الأقسام المستبدلة</th></tr>` +
+       acts.map(a=>`<tr><td>${esc(a.name)}</td><td><span class="tag ${a.isNew?'ok':'tr'}">${a.isNew?'جديد (مسودة ما لم يُحدَّد منشور)':'تحديث'}</span></td>
+       <td>${Object.keys(a.sections).map(k=>L[k]||k).join("، ")||"البيانات الأساسية فقط"}</td></tr>`).join("") + `</table></div>` +
+       (warn.length?`<div class="msg w"><b>تنبيهات (${warn.length}):</b><br>${warn.map(esc).join("<br>")}</div>`:"") +
+       `<button id="apply">تطبيق الاستيراد</button> <span id="res"></span>`;
+      $("apply").onclick = async () => { $("apply").disabled = true; const r = await applyImport(acts);
+        $("res").innerHTML = `<span class="good">تم: ${r.ok} نشاط</span>` + (r.fail.length?`<div class="err">${r.fail.map(esc).join("<br>")}</div>`:""); }
+    } catch(err){ $("prev").innerHTML = `<div class="err">تعذّرت قراءة الملف: ${esc(err.message)}</div>`; } };
 }
 boot();
 </script>
