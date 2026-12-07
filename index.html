@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة إدارة ركزة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--p:#076458;--m:#4EA993;--g:#D4A763;--s:#E6D1B2}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f6f3ee;color:#1d2b28}
+header{background:var(--p);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:20px}
+main{max-width:1100px;margin:20px auto;padding:0 14px}
+.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 6px #0001;margin-bottom:16px}
+.login{max-width:360px;margin:80px auto}
+input{width:100%;padding:11px;margin:6px 0 12px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+button{background:var(--p);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-size:15px;cursor:pointer}
+button.sec{background:#fff;color:var(--p);border:1px solid var(--p)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--p);color:#fff;border-radius:12px;padding:14px;text-align:center}
+.stat b{display:block;font-size:28px;color:var(--s)}
+.tabs button{margin-left:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid #eee;text-align:right}
+th{background:#f0ece4}
+.tag{padding:2px 9px;border-radius:20px;font-size:12px;color:#fff}
+.ok{background:var(--m)}.tr{background:var(--g)}.ex{background:#b94a48}
+.wrap{overflow-x:auto}
+.err{color:#b94a48;min-height:20px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SUPABASE_URL = "https://nllnztdynpnfgsmwlyxm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_CyylgFyuza6abOcPO3qy1g_xu9JpF8s"; // مفتاح عام آمن
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = d => d ? new Date(d).toLocaleDateString("ar-SA-u-ca-gregory", {year:"numeric",month:"short",day:"numeric"}) : "—";
+
+function showLogin(msg){
+  app.innerHTML = `<div class="card login"><h2>لوحة إدارة ركزة</h2>
+  <input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="username">
+  <input id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+  <div class="err" id="err">${esc(msg||"")}</div>
+  <button id="go">دخول</button></div>`;
+  const go = async () => {
+    const {error} = await db.auth.signInWithPassword({email:em.value.trim(), password:pw.value});
+    if (error) return showLogin("بيانات الدخول غير صحيحة");
+    boot();
+  };
+  document.getElementById("go").onclick = go;
+  pw.onkeydown = e => { if (e.key==="Enter") go(); };
+}
+
+async function boot(){
+  const {data:{session}} = await db.auth.getSession();
+  if (!session) return showLogin();
+  const {data:prof} = await db.from("profiles").select("is_admin").eq("id", session.user.id).single();
+  if (!prof || !prof.is_admin){ await db.auth.signOut(); return showLogin("هذا الحساب ليس حساب إدارة"); }
+  showDash();
+}
+
+async function showDash(){
+  app.innerHTML = `<header><b>ركزة | الإدارة</b><button class="sec" id="out">خروج</button></header>
+  <main><div class="card"><div class="grid" id="stats">جارٍ التحميل…</div></div>
+  <div class="card"><h3>المشتركون</h3><input id="q" placeholder="بحث بالاسم أو البريد">
+  <div class="wrap" id="tbl"></div></div></main>`;
+  document.getElementById("out").onclick = async () => { await db.auth.signOut(); showLogin(); };
+
+  const st = await db.rpc("admin_stats");
+  if (st.error){ stats.innerHTML = `<div class="err">${esc(st.error.message)} — تأكد من تشغيل ملف SQL</div>`; return; }
+  const s = st.data;
+  const items = [["إجمالي المسجلين",s.users],["في التجربة",s.in_trial],["مشتركون فعّالون",s.active_paid],["منتهية",s.expired],
+    ["عمليات الشراء",s.purchases],["تقارير مفتوحة",s.reports],["أنشطة منشورة",s.activities_published],["جدد آخر 7 أيام",s.new_7d]];
+  stats.innerHTML = items.map(([k,v]) => `<div class="stat"><b>${v}</b>${k}</div>`).join("");
+
+  const sub = await db.rpc("admin_subscribers");
+  if (sub.error){ tbl.innerHTML = `<div class="err">${esc(sub.error.message)}</div>`; return; }
+  const rows = sub.data;
+  const draw = () => {
+    const t = q.value.trim().toLowerCase();
+    const list = rows.filter(r => !t || (r.email||"").toLowerCase().includes(t) || (r.full_name||"").toLowerCase().includes(t));
+    tbl.innerHTML = `<table><tr><th>الاسم</th><th>البريد</th><th>التسجيل</th><th>الحالة</th><th>أنشطة فعّالة</th><th>آخر انتهاء</th><th>مشتريات</th></tr>` +
+    list.map(r => {
+      const now = Date.now();
+      const active = r.activities_count > 0;
+      const trial = new Date(r.trial_ends_at).getTime() > now;
+      const tag = active ? `<span class="tag ok">مشترك</span>` : trial ? `<span class="tag tr">تجربة</span>` : `<span class="tag ex">منتهي</span>`;
+      return `<tr><td>${esc(r.full_name)}</td><td>${esc(r.email)}</td><td>${fmt(r.created_at)}</td><td>${tag}</td>
+      <td>${r.activities_count}</td><td>${fmt(r.last_expiry)}</td><td>${r.purchases_count}</td></tr>`;
+    }).join("") + `</table>`;
+  };
+  q.oninput = draw; draw();
+}
+boot();
+</script>
+</body>
+</html>
