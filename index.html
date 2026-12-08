@@ -5,44 +5,95 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>لوحة إدارة ركزة</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2724%27 fill=%27%231D2B53%27/%3E%3Crect x=%2720%27 y=%2758%27 width=%2715%27 height=%2722%27 rx=%274%27 fill=%27%237ADBCF%27/%3E%3Crect x=%2742.5%27 y=%2742%27 width=%2715%27 height=%2738%27 rx=%274%27 fill=%27%23FFD36E%27/%3E%3Crect x=%2765%27 y=%2722%27 width=%2715%27 height=%2758%27 rx=%274%27 fill=%27%23FF8A4C%27/%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
-:root{--p:#076458;--m:#4EA993;--g:#D4A763;--s:#E6D1B2}
+:root{--navy:#1D2B53;--navy2:#2A3B6E;--or:#FF8A4C;--cream:#FFF7EE;--line:#EADFCF;--t1:#FFB38A;--t2:#FFD36E;--t3:#7ADBCF;--t4:#B5A8FF;--red:#D4553F;--ok:#2FA58F}
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f6f3ee;color:#1d2b28}
-header{background:var(--p);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-header b{font-size:20px}
-nav button{background:transparent;border:1px solid #ffffff66;margin-left:6px}
-nav button.on{background:#fff;color:var(--p)}
-main{max-width:1150px;margin:20px auto;padding:0 14px}
-.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 1px 6px #0001;margin-bottom:16px}
-.login{max-width:360px;margin:80px auto}
-input,select,textarea{width:100%;padding:9px;margin:4px 0 8px;border:1px solid #ccc;border-radius:10px;font-size:15px;font-family:inherit}
-textarea{min-height:80px}
-button{background:var(--p);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-size:14px;cursor:pointer}
-button.sec{background:#fff;color:var(--p);border:1px solid var(--p)}
-button.red{background:#b94a48}
-button.sm{padding:5px 10px;font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat{background:var(--p);color:#fff;border-radius:12px;padding:14px;text-align:center}
-.stat b{display:block;font-size:28px;color:var(--s)}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,sans-serif;background:var(--cream);color:var(--navy);line-height:1.6}
+.mk{width:40px;height:40px;flex:none}
+.layout{display:flex;min-height:100vh}
+aside{width:250px;flex:none;background:var(--navy);color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:12px;padding:0 6px 18px;border-bottom:1px solid #ffffff22;margin-bottom:12px}
+.brand b{font-size:24px;font-weight:800;letter-spacing:.3px}
+.brand small{display:block;font-size:12px;color:#ffffffaa;font-weight:400;margin-top:-4px}
+aside a.nv{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;color:#ffffffcc;text-decoration:none;font-size:15px;font-weight:600}
+aside a.nv:hover{background:#ffffff14;color:#fff}
+aside a.nv.on{background:var(--or);color:var(--navy)}
+aside a.nv i{font-style:normal;width:22px;text-align:center}
+aside a.nv .bd{margin-right:auto;background:var(--or);color:var(--navy);border-radius:20px;font-size:12px;padding:0 8px;font-weight:800}
+aside a.nv.on .bd{background:var(--navy);color:#fff}
+.out{margin-top:auto}
+.out button{width:100%;background:#ffffff14;color:#fff}
+.content{flex:1;min-width:0}
+main{max-width:1180px;margin:0 auto;padding:30px 28px 60px}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.pagehead h1{margin:0;font-size:30px;font-weight:800}
+.pagehead p{margin:4px 0 0;color:#5b6788;font-size:15px}
+.back{display:inline-block;color:var(--navy);text-decoration:none;font-weight:700;font-size:14px;margin-bottom:8px;background:#fff;border:1px solid var(--line);padding:6px 14px;border-radius:20px}
+.back:hover{background:var(--navy);color:#fff}
+.card{background:#fff;border-radius:22px;padding:22px;box-shadow:0 2px 14px #1d2b5314;margin-bottom:18px;border:1px solid #f0e6d8}
+.card h3{margin:0 0 12px;font-size:19px}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login{width:100%;max-width:400px;text-align:center;padding:34px 30px}
+.login .mk{width:78px;height:78px;margin-bottom:10px}
+.login h2{margin:0 0 4px;font-size:30px}
+.login p{margin:0 0 20px;color:#5b6788}
+.login input{text-align:right}
+input,select,textarea{width:100%;padding:11px 13px;margin:4px 0 10px;border:1.5px solid var(--line);border-radius:14px;font-size:15px;font-family:inherit;background:#fffdfa;color:var(--navy)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--or);box-shadow:0 0 0 3px #ff8a4c33}
+textarea{min-height:90px}
+button{background:var(--navy);color:#fff;border:0;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+button:hover{background:var(--navy2)}
+button.pri{background:var(--or);color:var(--navy)}
+button.pri:hover{background:#ff9a63}
+button.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+button.sec:hover{background:var(--navy);color:#fff}
+button.red{background:var(--red)}
+button.sm{padding:5px 13px;font-size:13px}
+button:disabled{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.stat{border-radius:20px;padding:18px 14px;text-align:center;color:var(--navy);font-weight:700;font-size:14px}
+.stat b{display:block;font-size:34px;font-weight:800;line-height:1.2;margin-bottom:2px}
+.stat:nth-child(4n+1){background:var(--t1)}.stat:nth-child(4n+2){background:var(--t2)}.stat:nth-child(4n+3){background:var(--t3)}.stat:nth-child(4n+4){background:var(--t4)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:18px}
+.tile{display:block;text-decoration:none;color:var(--navy);border-radius:22px;padding:20px;background:#fff;border:1px solid #f0e6d8;box-shadow:0 2px 14px #1d2b5314;transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile i{font-style:normal;display:inline-flex;width:46px;height:46px;border-radius:15px;align-items:center;justify-content:center;font-size:23px;margin-bottom:10px}
+.tile:nth-child(4n+1) i{background:var(--t1)}.tile:nth-child(4n+2) i{background:var(--t2)}.tile:nth-child(4n+3) i{background:var(--t3)}.tile:nth-child(4n+4) i{background:var(--t4)}
+.tile b{display:block;font-size:17px}
+.tile span{font-size:13px;color:#5b6788}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:7px 6px;border-bottom:1px solid #eee;text-align:right;vertical-align:top}
-th{background:#f0ece4;white-space:nowrap}
+th,td{padding:10px 8px;border-bottom:1px solid #f1e8da;text-align:right;vertical-align:top}
+th{background:#fbf3e6;white-space:nowrap;color:var(--navy);font-weight:800}
+tr:hover td{background:#fffaf2}
 td input,td select{margin:0}
-.tag{padding:2px 9px;border-radius:20px;font-size:12px;color:#fff;white-space:nowrap}
-.ok{background:var(--m)}.tr{background:var(--g)}.ex{background:#b94a48}.gray{background:#888}
+.tag{padding:3px 11px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;color:var(--navy)}
+.ok{background:var(--t3)}.tr{background:var(--t2)}.ex{background:var(--t1)}.gray{background:#e3e0da}
 .wrap{overflow-x:auto}
-.err{color:#b94a48;min-height:20px}
-.good{color:var(--p)}
-details{border:1px solid #eee;border-radius:12px;padding:10px 14px;margin:10px 0}
-summary{cursor:pointer;font-weight:600}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{color:var(--red);min-height:20px}
+.good{color:var(--ok);font-weight:700}
+details{border:1.5px solid var(--line);border-radius:18px;padding:12px 16px;margin:12px 0;background:#fffdfa}
+details[open]{border-color:var(--t1)}
+summary{cursor:pointer;font-weight:800}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-label{font-size:13px;color:#555}
-.msg{padding:10px 14px;border-radius:10px;background:#e9f5f0;margin:10px 0}
-.msg.w{background:#fff4e0}
+label{font-size:13px;color:#5b6788;font-weight:600}
+.msg{padding:12px 16px;border-radius:16px;background:#e6f7f4;margin:12px 0;font-size:14px}
+.msg.w{background:#fff1dc}
+.sticky{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);margin:18px -22px -22px;padding:14px 22px;border-radius:0 0 22px 22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:860px){
+ .layout{flex-direction:column}
+ aside{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px;gap:4px}
+ .brand{border:0;margin:0;padding:0 6px}
+ aside a.nv{padding:8px 11px;font-size:13px}
+ aside a.nv i{display:none}
+ .out{margin:0 auto 0 0}.out button{width:auto;padding:6px 14px}
+ main{padding:20px 14px 50px}
+ .pagehead h1{font-size:24px}
+}
 </style>
 </head>
 <body>
@@ -202,36 +253,63 @@ function exportWorkbook(acts){
 }
 
 /* ---------- الدخول ---------- */
+const LOGO = `<svg class="mk" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#1D2B53"/><rect x="20" y="58" width="15" height="22" rx="4" fill="#7ADBCF"/><rect x="42.5" y="42" width="15" height="38" rx="4" fill="#FFD36E"/><rect x="65" y="22" width="15" height="58" rx="4" fill="#FF8A4C"/></svg>`;
 function showLogin(msg){
-  app.innerHTML = `<div class="card login"><h2>لوحة إدارة ركزة</h2>
+  app.innerHTML = `<div class="login-wrap"><div class="card login">${LOGO}<h2>ركزة</h2><p>لوحة الإدارة</p>
   <input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="username">
   <input id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password">
-  <div class="err" id="err">${esc(msg||"")}</div><button id="go">دخول</button></div>`;
+  <div class="err" id="err">${esc(msg||"")}</div><button class="pri" id="go" style="width:100%">دخول</button></div></div>`;
   const go = async () => { const {error} = await db.auth.signInWithPassword({email:$("em").value.trim(), password:$("pw").value});
     if (error) return showLogin("بيانات الدخول غير صحيحة"); boot(); };
   $("go").onclick = go; $("pw").onkeydown = e => { if (e.key==="Enter") go(); };
 }
+let SIGNED = false;
 async function boot(){
   const {data:{session}} = await db.auth.getSession(); if (!session) return showLogin();
   const {data:prof} = await db.from("profiles").select("is_admin").eq("id", session.user.id).single();
   if (!prof || !prof.is_admin){ await db.auth.signOut(); return showLogin("هذا الحساب ليس حساب إدارة"); }
-  shell(); tab("home");
+  SIGNED = true; shell(); route(); badges();
 }
+const NAV = [["home","🏠","الرئيسية"],["acts","🧭","الأنشطة"],["subs","📥","مشاركات المستخدمين"],["reports","🚩","بلاغات الموردين"],["sup","🏪","دليل الموردين"],["io","📊","استيراد وتصدير"]];
 function shell(){
-  app.innerHTML = `<header><b>ركزة | الإدارة</b><nav>
-   <button data-t="home">الرئيسية</button><button data-t="acts">الأنشطة</button><button data-t="sup">الموردون</button><button data-t="io">استيراد وتصدير</button></nav>
-   <button class="sec" id="out">خروج</button></header><main id="main"></main>`;
-  document.querySelectorAll("nav button").forEach(b => b.onclick = () => tab(b.dataset.t));
-  $("out").onclick = async () => { await db.auth.signOut(); showLogin(); };
+  app.innerHTML = `<div class="layout"><aside><div class="brand">${LOGO}<div><b>ركزة</b><small>لوحة الإدارة</small></div></div>
+   ${NAV.map(([k,i,t]) => `<a class="nv" data-t="${k}" href="#/${k}"><i>${i}</i>${t}<span class="bd" id="bd_${k}" hidden></span></a>`).join("")}
+   <div class="out"><button id="out">خروج</button></div></aside>
+   <div class="content"><main id="main"></main></div></div>`;
+  $("out").onclick = async () => { SIGNED = false; await db.auth.signOut(); showLogin(); };
 }
-function tab(t){
-  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-  ({home:viewHome, acts:viewActs, sup:viewSup, io:viewIO})[t]();
+async function badges(){
+  try {
+    const a = await db.from("supplier_submissions").select("id",{count:"exact",head:true}).eq("status","جديد");
+    const b = await db.from("supplier_reports").select("id",{count:"exact",head:true}).eq("status","جديد");
+    [["subs",a.count],["reports",b.count]].forEach(([k,n]) => { const el = $("bd_"+k); if (el){ el.textContent = n; el.hidden = !n; } });
+  } catch(e){}
 }
+function head(title, sub, extra){
+  return `<div class="pagehead"><div><h1>${title}</h1>${sub?`<p>${sub}</p>`:""}</div>${extra||""}</div>`;
+}
+const VIEWS = {home:viewHome, acts:viewActs, subs:viewSubs, reports:viewReports, sup:viewSup, io:viewIO};
+function route(){
+  if (!SIGNED) return;
+  const [t, arg] = (location.hash.replace(/^#\/?/,"") || "home").split("/");
+  const key = VIEWS[t] || t === "acts" ? t : "home";
+  document.querySelectorAll("aside a.nv").forEach(a => a.classList.toggle("on", a.dataset.t === key));
+  window.scrollTo(0,0);
+  if (t === "acts" && arg) return viewActEdit(arg === "new" ? null : arg);
+  (VIEWS[t] || viewHome)();
+}
+window.addEventListener("hashchange", route);
 
 /* ---------- الرئيسية ---------- */
 async function viewHome(){
-  $("main").innerHTML = `<div class="card"><div class="grid" id="stats">جارٍ التحميل…</div></div>
+  $("main").innerHTML = head("أهلاً بك","نظرة سريعة على ركزة") +
+  `<div class="card"><div class="grid" id="stats">جارٍ التحميل…</div></div>
+  <div class="tiles">
+   <a class="tile" href="#/acts"><i>🧭</i><b>الأنشطة</b><span>إدارة الأنشطة ودراساتها ونشرها</span></a>
+   <a class="tile" href="#/subs"><i>📥</i><b>مشاركات المستخدمين</b><span>موردون ومقاولون مقترحون</span></a>
+   <a class="tile" href="#/reports"><i>🚩</i><b>بلاغات الموردين</b><span>معلومات غير صحيحة</span></a>
+   <a class="tile" href="#/sup"><i>🏪</i><b>دليل الموردين</b><span>الكتالوج والاستيراد والتصدير</span></a>
+  </div>
   <div class="card"><h3>المشتركون</h3><input id="q" placeholder="بحث بالاسم أو البريد"><div class="wrap" id="tbl"></div></div>`;
   const st = await db.rpc("admin_stats");
   if (st.error){ $("stats").innerHTML = `<div class="err">${esc(st.error.message)}</div>`; return; }
@@ -251,27 +329,33 @@ async function viewHome(){
   $("q").oninput = draw; draw();
 }
 
-
 /* ---------- الموردون والبلاغات ---------- */
 const SUP_COLS = ["النشاط","المدينة","النوع","الفئة","الاسم","التخصص","الجوال","الموقع الإلكتروني","البريد","العنوان","خط العرض","خط الطول","رابط المصدر","تاريخ التحقق","ظاهر","ملاحظات"];
 let SUPS = [];
+async function viewSubs(){
+  $("main").innerHTML = head("مشاركات المستخدمين","موردون ومقاولون اقترحهم المستخدمون") + `<div class="card"><div class="wrap" id="subs">جارٍ التحميل…</div></div>`;
+  try { await loadActs(); } catch(e){ $("subs").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  loadSubs();
+}
+async function viewReports(){
+  $("main").innerHTML = head("بلاغات الموردين","معلومات يرى المستخدمون أنها غير صحيحة") + `<div class="card"><div class="wrap" id="rep">جارٍ التحميل…</div></div>`;
+  loadReports();
+}
 async function viewSup(){
-  $("main").innerHTML = `<div class="card"><div class="row"><h3 style="margin:0">مشاركات المستخدمين (موردون ومقاولون)</h3></div><div class="wrap" id="subs">جارٍ التحميل…</div></div>
-  <div class="card"><div class="row"><h3 style="margin:0">بلاغات الموردين</h3></div><div class="wrap" id="rep">جارٍ التحميل…</div></div>
-  <div class="card"><div class="row"><h3 style="margin:0">الموردون المقترحون</h3>
-   <span><button class="sec" id="sx">تصدير Excel</button> <button class="sec" id="st">نموذج فارغ</button></span></div>
-   <div class="msg">حمّل النموذج وعبّئه ثم ارفعه. التطابق بالنشاط + المدينة + الاسم: الموجود يُحدَّث وغيره يُضاف. اكتب «رابط المصدر» و«تاريخ التحقق» لكل مورد، ولا تُدخل إلا بيانات تحققت منها.</div>
-   <input type="file" id="sf" accept=".xlsx"><div id="sres"></div>
-   <input id="sq" placeholder="بحث بالاسم أو المدينة"><div class="wrap" id="slist">جارٍ التحميل…</div></div>`;
+  $("main").innerHTML = head("دليل الموردين","الموردون والمقاولون المعتمدون الظاهرون للمستخدمين",
+   `<span class="row"><button class="sec" id="sx">تصدير Excel</button><button class="sec" id="st">نموذج فارغ</button></span>`) +
+  `<div class="card"><div class="msg">حمّل النموذج وعبّئه ثم ارفعه. التطابق بالنشاط + المدينة + الاسم: الموجود يُحدَّث وغيره يُضاف. اكتب «رابط المصدر» و«تاريخ التحقق» لكل مورد، ولا تُدخل إلا بيانات تحققت منها.</div>
+   <input type="file" id="sf" accept=".xlsx"><div id="sres"></div></div>
+   <div class="card"><input id="sq" placeholder="بحث بالاسم أو المدينة"><div class="wrap" id="slist">جارٍ التحميل…</div></div>`;
   try { await loadActs(); await loadSups(); } catch(e){ $("slist").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   drawSups(); $("sq").oninput = drawSups;
   $("sx").onclick = () => exportSups(true); $("st").onclick = () => exportSups(false);
   $("sf").onchange = e => importSups(e.target.files[0]);
-  loadReports(); loadSubs();
 }
 async function loadSups(){ const {data,error} = await db.from("supplier_catalog").select("*").order("city"); if (error) throw error; SUPS = data; }
 const actName = id => (ACTS.find(a => a.id === id)||{}).name || "؟";
 function drawSups(){
+  if (!$("slist")) return;
   const t = ($("sq").value||"").trim().toLowerCase();
   const list = SUPS.filter(s => !t || (s.name||"").toLowerCase().includes(t) || (s.city||"").includes(t) || actName(s.activity_id).includes(t));
   $("slist").innerHTML = `<table><tr><th>النشاط</th><th>المدينة</th><th>النوع</th><th>الاسم</th><th>الجوال</th><th>التحقق</th><th>الحالة</th><th></th></tr>` +
@@ -298,7 +382,7 @@ async function loadSubs(){
   const ids = g => g.map(x => x.id);
   document.querySelectorAll("[data-rj]").forEach(b => b.onclick = async () => {
     const g = list[+b.dataset.rj][1]; const r = await db.from("supplier_submissions").update({status:"مرفوض"}).in("id", ids(g));
-    if (r.error) return alert(r.error.message); loadSubs(); });
+    if (r.error) return alert(r.error.message); loadSubs(); badges(); });
   document.querySelectorAll("[data-ap]").forEach(b => b.onclick = async () => {
     const g = list[+b.dataset.ap][1]; const s = g[0]; const act = ACTS.find(a => a.name === s.activity_name);
     if (!act) return alert("النشاط غير موجود في الكتالوج: "+s.activity_name);
@@ -308,7 +392,7 @@ async function loadSubs(){
       source_url: "مشاركات مستخدمين ("+new Set(g.map(x=>x.user_id)).size+")", verified_at: new Date().toISOString().slice(0,10), active: true, notes: "" };
     const r = await db.from("supplier_catalog").insert(row); if (r.error) return alert(r.error.message);
     await db.from("supplier_submissions").update({status:"معتمد"}).in("id", ids(g));
-    await loadSups(); drawSups(); loadSubs(); });
+    await loadSups(); drawSups(); loadSubs(); badges(); });
 }
 async function loadReports(){
   const {data,error} = await db.from("supplier_reports").select("*").order("created_at",{ascending:false}).limit(100);
@@ -318,7 +402,7 @@ async function loadReports(){
   data.map(r => `<tr><td>${fmt(r.created_at)}</td><td>${esc(r.supplier_name)}</td><td>${esc(r.reason)}</td><td>${esc(r.details)}</td>
    <td>${esc(r.status)}</td><td>${r.supplier_id?`<button class="sec" data-hide="${r.supplier_id}" data-r="${r.id}">إخفاء المورد</button> `:""}<button class="sec" data-done="${r.id}">تمت المعالجة</button></td></tr>`).join("") + `</table>`;
   document.querySelectorAll("[data-done]").forEach(b => b.onclick = async () => {
-    const r = await db.from("supplier_reports").update({status:"تمت المعالجة"}).eq("id", b.dataset.done); if (r.error) return alert(r.error.message); loadReports(); });
+    const r = await db.from("supplier_reports").update({status:"تمت المعالجة"}).eq("id", b.dataset.done); if (r.error) return alert(r.error.message); loadReports(); badges(); });
   document.querySelectorAll("[data-hide]").forEach(b => b.onclick = async () => {
     const r = await db.from("supplier_catalog").update({active:false}).eq("id", b.dataset.hide); if (r.error) return alert(r.error.message);
     await db.from("supplier_reports").update({status:"تمت المعالجة"}).eq("id", b.dataset.r); await loadSups(); drawSups(); loadReports(); });
@@ -362,9 +446,9 @@ async function importSups(file){
 let ACTS = [];
 async function loadActs(){ const {data,error} = await db.from("activities").select("*").order("sort_order"); if (error) throw error; ACTS = data; }
 async function viewActs(){
-  $("main").innerHTML = `<div class="card"><div class="row"><h3 style="margin:0">الأنشطة</h3><button id="add">+ نشاط جديد</button></div>
-  <div class="wrap" id="list">جارٍ التحميل…</div><div class="msg w">لا يوجد حذف مباشر من هنا حمايةً لمشتريات المشتركين؛ استخدم «إلغاء النشر» لإخفاء النشاط. الحذف النهائي متاح فقط لنشاط بلا مشتريات.</div></div><div id="ed"></div>`;
-  $("add").onclick = () => edit(null);
+  $("main").innerHTML = head("الأنشطة","أنشطة التطبيق ودراساتها المالية", `<button class="pri" id="add">+ نشاط جديد</button>`) +
+  `<div class="card"><div class="wrap" id="list">جارٍ التحميل…</div><div class="msg w">لا يوجد حذف مباشر من هنا حمايةً لمشتريات المشتركين؛ استخدم «إلغاء النشر» لإخفاء النشاط. الحذف النهائي متاح فقط لنشاط بلا مشتريات.</div></div>`;
+  $("add").onclick = () => { location.hash = "#/acts/new"; };
   try { await loadActs(); } catch(e){ $("list").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   $("list").innerHTML = `<table><tr><th>الترتيب</th><th>الاسم</th><th>الأيقونة</th><th>الحالة</th><th>تجهيزات</th><th>وظائف</th><th>مراحل</th><th></th></tr>` +
    ACTS.map(a => { const t=a.template||{}, p=t.plan||{};
@@ -372,7 +456,7 @@ async function viewActs(){
      <td><span class="tag ${a.published?'ok':'gray'}">${a.published?'منشور':'مسودة'}</span></td>
      <td>${(t.items||[]).length}</td><td>${(p.staff||[]).length}</td><td>${(t.phases||[]).length}</td>
      <td><button class="sm" data-e="${a.id}">تعديل</button> <button class="sm sec" data-p="${a.id}">${a.published?'إلغاء النشر':'نشر'}</button></td></tr>`; }).join("") + `</table>`;
-  $("list").querySelectorAll("[data-e]").forEach(b => b.onclick = () => edit(b.dataset.e));
+  $("list").querySelectorAll("[data-e]").forEach(b => b.onclick = () => { location.hash = "#/acts/" + b.dataset.e; });
   $("list").querySelectorAll("[data-p]").forEach(b => b.onclick = async () => { const a = ACTS.find(x=>x.id===b.dataset.p);
     const {error} = await db.from("activities").update({published:!a.published, updated_at:new Date().toISOString()}).eq("id", a.id);
     if (error) alert(error.message); else viewActs(); });
@@ -380,9 +464,13 @@ async function viewActs(){
 let ED = null;
 function emptyFlat(){ return {id:null,name:"",icon:"folder",order:(ACTS.length?Math.max(...ACTS.map(a=>a.sort_order||0))+1:1),published:false,definition:"",collectedAt:"",indicators:{},
   items:[],revenues:[],staff:[],monthlyCosts:[],preOperating:[],assumptions:{},phases:[],licenses:{municipal:[],technical:[],steps:[]},market:[],sources:[]}; }
-function edit(id){
-  const rec = id ? ACTS.find(a => a.id === id) : null; ED = rec ? fromRecord(rec) : emptyFlat(); ED._base = rec?.template || {};
-  renderEd(); $("ed").scrollIntoView({behavior:"smooth"});
+async function viewActEdit(id){
+  $("main").innerHTML = `<div id="ed">جارٍ التحميل…</div>`;
+  try { await loadActs(); } catch(e){ $("ed").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  const rec = id ? ACTS.find(a => a.id === id) : null;
+  if (id && !rec){ $("ed").innerHTML = `<div class="msg w">النشاط غير موجود. <a href="#/acts">العودة للأنشطة</a></div>`; return; }
+  ED = rec ? fromRecord(rec) : emptyFlat(); ED._base = rec?.template || {};
+  renderEd();
 }
 function tableEd(key, flatKey){
   const [, , title, cols] = sec(key); const c2 = cols.filter(c => c[0] !== "act"); const rows = ED[flatKey || key];
@@ -394,7 +482,7 @@ function tableEd(key, flatKey){
 }
 function renderEd(){
   const f = ED; const A = sec("assumptions")[3].filter(c=>c[0]!=="act");
-  $("ed").innerHTML = `<div class="card"><h3>${f.id?'تعديل: '+esc(f.name):'نشاط جديد'}</h3>
+  $("ed").innerHTML = `<a class="back" href="#/acts">← كل الأنشطة</a>` + head(f.id?'تعديل: '+esc(f.name):'نشاط جديد', "عدّل بيانات النشاط ثم اضغط حفظ") + `<div class="card">
   <div class="cols"><div><label>اسم النشاط</label><input id="f_name" value="${esc(f.name)}"></div>
   <div><label>الأيقونة (SF Symbol)</label><input id="f_icon" value="${esc(f.icon)}"></div>
   <div><label>الترتيب</label><input id="f_order" value="${esc(f.order)}" inputmode="numeric"></div>
@@ -417,7 +505,7 @@ function renderEd(){
   <details><summary>التراخيص والمستندات والاشتراطات</summary>
    ${KINDS.map(k=>`<label>${k} (بند في كل سطر)</label><textarea data-lic="${KIND_KEY[k]}">${esc(f.licenses[KIND_KEY[k]].join("\n"))}</textarea>`).join("")}</details>
   ${tableEd("market")}${tableEd("sources")}
-  <div class="row" style="margin-top:14px"><button id="save">حفظ</button><button class="sec" id="cancel">إغلاق</button>
+  <div class="sticky"><button class="pri" id="save">حفظ</button><button class="sec" id="cancel">إغلاق</button>
    ${f.id?'<button class="red sm" id="del">حذف نهائي</button>':''}<span id="sv"></span></div></div>`;
   wireEd();
 }
@@ -433,11 +521,11 @@ function wireEd(){
   root.querySelectorAll("[data-ind]").forEach(i => i.oninput = i.onchange = () => ED.indicators[i.dataset.ind] = i.value);
   root.querySelectorAll("[data-as]").forEach(i => i.oninput = () => ED.assumptions[i.dataset.as] = i.value);
   root.querySelectorAll("[data-lic]").forEach(i => i.oninput = () => ED.licenses[i.dataset.lic] = i.value.split("\n"));
-  $("cancel").onclick = () => { $("ed").innerHTML = ""; ED = null; };
+  $("cancel").onclick = () => { ED = null; location.hash = "#/acts"; };
   $("save").onclick = saveEd;
   const d = $("del"); if (d) d.onclick = async () => { if (!confirm("حذف نهائي لـ «"+ED.name+"»؟ لا يمكن التراجع.")) return;
     const {error} = await db.rpc("admin_delete_activity", {a: ED.id}); if (error) return alert(error.message.includes("purchases") ? "لا يمكن الحذف: عليه مشتريات. استخدم إلغاء النشر." : error.message);
-    ED = null; viewActs(); };
+    ED = null; location.hash = "#/acts"; };
 }
 function keepOpen(key){ const open = [...document.querySelectorAll("#ed details")].map(d=>d.open); renderEd();
   document.querySelectorAll("#ed details").forEach((d,i)=>{ d.open = open[i] || d.dataset.sec===key; }); }
@@ -454,13 +542,13 @@ async function saveEd(){
   const row = {name:f.name, icon:f.icon, sort_order:f.order, published:f.published, template:toTemplate(flat, f._base), updated_at:new Date().toISOString()};
   const res = f.id ? await db.from("activities").update(row).eq("id", f.id) : await db.from("activities").insert(row);
   if (res.error) return alert(res.error.message.includes("duplicate") ? "اسم النشاط مكرر" : res.error.message);
-  $("sv").innerHTML = `<span class="good">تم الحفظ ✓</span>`; await viewActs();
+  $("sv").innerHTML = `<span class="good">تم الحفظ ✓</span>`; location.hash = "#/acts";
 }
 
 /* ---------- استيراد وتصدير ---------- */
 function viewIO(){
-  $("main").innerHTML = `<div class="card"><h3>نموذج Excel</h3><p>حمّل النموذج الشامل، عبّئه (ورقة لكل جزء، وفيه تعليمات ومثال)، ثم ارفعه هنا.</p>
-  <div class="row"><a href="rakza_activities_template.xlsx" download><button>تحميل النموذج الفارغ</button></a><button class="sec" id="exp">تصدير الأنشطة الحالية</button></div></div>
+  $("main").innerHTML = head("استيراد وتصدير","إدارة الأنشطة عبر ملفات Excel") + `<div class="card"><h3>نموذج Excel</h3><p>حمّل النموذج الشامل، عبّئه (ورقة لكل جزء، وفيه تعليمات ومثال)، ثم ارفعه هنا.</p>
+  <div class="row"><a href="rakza_activities_template.xlsx" download><button class="pri">تحميل النموذج الفارغ</button></a><button class="sec" id="exp">تصدير الأنشطة الحالية</button></div></div>
   <div class="card"><h3>استيراد ملف</h3><input type="file" id="file" accept=".xlsx,.xls"><div id="prev"></div></div>`;
   $("exp").onclick = async () => { try { await loadActs(); exportWorkbook(ACTS); } catch(e){ alert(e.message); } };
   $("file").onchange = async e => { const file = e.target.files[0]; if (!file) return; $("prev").innerHTML = "جارٍ القراءة…";
@@ -471,7 +559,7 @@ function viewIO(){
        acts.map(a=>`<tr><td>${esc(a.name)}</td><td><span class="tag ${a.isNew?'ok':'tr'}">${a.isNew?'جديد (مسودة ما لم يُحدَّد منشور)':'تحديث'}</span></td>
        <td>${Object.keys(a.sections).map(k=>L[k]||k).join("، ")||"البيانات الأساسية فقط"}</td></tr>`).join("") + `</table></div>` +
        (warn.length?`<div class="msg w"><b>تنبيهات (${warn.length}):</b><br>${warn.map(esc).join("<br>")}</div>`:"") +
-       `<button id="apply">تطبيق الاستيراد</button> <span id="res"></span>`;
+       `<button class="pri" id="apply">تطبيق الاستيراد</button> <span id="res"></span>`;
       $("apply").onclick = async () => { $("apply").disabled = true; const r = await applyImport(acts);
         $("res").innerHTML = `<span class="good">تم: ${r.ok} نشاط</span>` + (r.fail.length?`<div class="err">${r.fail.map(esc).join("<br>")}</div>`:""); }
     } catch(err){ $("prev").innerHTML = `<div class="err">تعذّرت قراءة الملف: ${esc(err.message)}</div>`; } };
